@@ -160,9 +160,8 @@ export async function POST(req: NextRequest) {
     ).trim();
 
     if (!user) {
-      // Guest Checkout: Find or Create User by Phone or Email
+      // Guest Checkout: Find or Create User by Phone or Email (any role, to avoid E11000 duplicate key crash)
       user = await User.findOne({
-        role: 'user',
         $or: [
           ...(normalizedPhone ? [{ phone: normalizedPhone }] : []),
           ...(normalizedEmail ? [{ email: normalizedEmail }] : []),
