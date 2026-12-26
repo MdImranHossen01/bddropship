@@ -47,6 +47,7 @@ import ProductCardV4 from './product-cards/ProductCardV4';
 import ProductCardV5 from './product-cards/ProductCardV5';
 import ProductCardV6 from './product-cards/ProductCardV6';
 import ProductCardV7 from './product-cards/ProductCardV7';
+import ProductCardV8 from './product-cards/ProductCardV8';
 
 export const ProductCardSelector = ({ style, product, isFlashSale, priority, layout }: { style: string, product: any, isFlashSale?: boolean, priority?: boolean, layout?: string }) => {
   switch (style) {
@@ -58,6 +59,7 @@ export const ProductCardSelector = ({ style, product, isFlashSale, priority, lay
     case 'v6': return <ProductCardV6 product={product} isFlashSale={isFlashSale} priority={priority} layout={layout} />;
     case 'v7':
     case 'aarong': return <ProductCardV7 product={product} isFlashSale={isFlashSale} priority={priority} layout={layout} />;
+    case 'v8': return <ProductCardV8 product={product} isFlashSale={isFlashSale} priority={priority} layout={layout} />;
     default: return <ProductCardV1 product={product} isFlashSale={isFlashSale} />;
   }
 };
