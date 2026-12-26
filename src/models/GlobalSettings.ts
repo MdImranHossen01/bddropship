@@ -40,18 +40,30 @@ export interface IGlobalSettings extends Document {
       apiKey?: string;
       secretKey?: string;
     };
+    steadfastAccounts?: {
+      id: string;
+      name: string;
+      apiKey: string;
+      secretKey: string;
+      isDefault?: boolean;
+      managerUserId?: string;
+      managerName?: string;
+      pathaoStoreId?: string;
+      redxPickupStoreId?: string;
+      redxApiKey?: string;
+    }[];
     pathao?: {
-      clientId?: string;
-      clientSecret?: string;
+      apiToken?: string;
       storeId?: string;
-      username?: string;
-      password?: string;
       isSandbox?: boolean;
     };
     redx?: {
       apiKey?: string;
       isSandbox?: boolean;
     };
+    steadfastWebhookToken?: string;
+    pathaoWebhookSecret?: string;
+    redxWebhookToken?: string;
     bdCourier?: {
       apiKey?: string;
     };
@@ -272,6 +284,10 @@ const GlobalSettingsSchema: Schema<IGlobalSettings> = new Schema(
         // Security: Explicitly remove sensitive courier credentials from serialized output
         if (ret.courierConfig) {
           delete ret.courierConfig.steadfast;
+          delete ret.courierConfig.steadfastAccounts;
+          delete ret.courierConfig.steadfastWebhookToken;
+          delete ret.courierConfig.pathaoWebhookSecret;
+          delete ret.courierConfig.redxWebhookToken;
           delete ret.courierConfig.pathao;
           delete ret.courierConfig.redx;
         }

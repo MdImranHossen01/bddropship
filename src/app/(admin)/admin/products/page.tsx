@@ -62,6 +62,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { getWarehouses, SteadfastAccount } from '@/lib/steadfastAccounts';
 
 type TabType = 'all' | 'mother' | 'reseller' | 'pending';
 
@@ -135,6 +136,11 @@ function ProductsContent() {
   const initialReseller = searchParams.get('resellerId') || 'all';
   const [resellerFilter, setResellerFilter] = useState<string>(initialReseller);
 
+  // Warehouse Filter State
+  const [warehouses, setWarehouses] = useState<SteadfastAccount[]>([]);
+  const initialWarehouse = searchParams.get('warehouseId') || 'all';
+  const [warehouseFilter, setWarehouseFilter] = useState<string>(initialWarehouse);
+
   // Add to Mother Shop Modal State
   const [addToMotherModalOpen, setAddToMotherModalOpen] = useState(false);
   const [selectedResellerProduct, setSelectedResellerProduct] = useState<AdminProduct | null>(null);
@@ -150,7 +156,8 @@ function ProductsContent() {
     page = currentPage,
     tab = activeTab,
     reseller = resellerFilter,
-    searchQuery = search
+    searchQuery = search,
+    warehouse = warehouseFilter
   ) => {
     try {
       setLoading(true);
@@ -161,6 +168,9 @@ function ProductsContent() {
       });
       if (reseller && reseller !== 'all') {
         queryParams.set('resellerId', reseller);
+      }
+      if (warehouse && warehouse !== 'all') {
+        queryParams.set('warehouseId', warehouse);
       }
       if (searchQuery && searchQuery.trim()) {
         queryParams.set('search', searchQuery.trim());
@@ -250,7 +260,21 @@ function ProductsContent() {
       params.delete('search');
     }
     router.push(`?${params.toString()}`);
-    fetchProducts(undefined, 1, targetTab, val, activeSearch);
+    fetchProducts(undefined, 1, targetTab, val, activeSearch, warehouseFilter);
+  };
+
+  const handleWarehouseChange = (val: string) => {
+    setWarehouseFilter(val);
+    setCurrentPage(1);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('page', '1');
+    if (val !== 'all') {
+      params.set('warehouseId', val);
+    } else {
+      params.delete('warehouseId');
+    }
+    router.push(`?${params.toString()}`);
+    fetchProducts(undefined, 1, activeTab, resellerFilter, search, val);
   };
 
   const openAddToMotherModal = (product: AdminProduct) => {
@@ -337,7 +361,15 @@ function ProductsContent() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchProducts(controller.signal, currentPage, activeTab, initialReseller, initialSearch);
+    fetchProducts(controller.signal, currentPage, activeTab, initialReseller, initialSearch, initialWarehouse);
+    fetch('/api/settings', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.courierConfig) {
+          setWarehouses(getWarehouses(data.courierConfig));
+        }
+      })
+      .catch(() => {});
     return () => controller.abort();
   }, []);
 
@@ -1105,13 +1137,40 @@ function ProductsContent() {
           </DropdownMenu>
         </div>
 
-        {(resellerFilter !== 'all' || search) && (
+        {/* Warehouse Filter Dropdown */}
+        {warehouses.length > 0 && (
+          <div className="w-full sm:w-48 shrink-0">
+            <select
+              value={warehouseFilter}
+              onChange={(e) => handleWarehouseChange(e.target.value)}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs sm:text-sm text-foreground outline-none focus:border-primary"
+            >
+              <option value="all">All Warehouses</option>
+              {warehouses.map((wh) => (
+                <option key={wh.id} value={wh.id}>
+                  {wh.name}
+                </option>
+              ))}
+              <option value="unassigned">Unassigned Warehouse</option>
+            </select>
+          </div>
+        )}
+
+        {(resellerFilter !== 'all' || warehouseFilter !== 'all' || search) && (
           <Button
             variant="ghost"
             size="sm"
             onClick={() => {
               setSearch('');
-              handleResellerChange('all', '');
+              setWarehouseFilter('all');
+              const params = new URLSearchParams(searchParams.toString());
+              params.delete('warehouseId');
+              params.delete('resellerId');
+              params.delete('search');
+              params.set('page', '1');
+              router.push(`?${params.toString()}`);
+              setResellerFilter('all');
+              fetchProducts(undefined, 1, activeTab, 'all', '', 'all');
             }}
             className="text-xs text-muted-foreground hover:text-primary shrink-0 h-9 px-2.5"
           >

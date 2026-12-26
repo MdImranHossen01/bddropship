@@ -57,12 +57,22 @@ export interface IOrder extends Document {
     district?: string;
     thana?: string;
   };
+  warehouseId?: string;
+  warehouseName?: string;
   shippingDetails?: {
     courierName?: string;
+    courierAccountId?: string;
+    courierAccountName?: string;
     trackingId?: string;
     consignmentId?: string;
     trackingUrl?: string;
     courierStatus?: string;
+    deliveryNote?: string;
+    trackingUpdates?: {
+      message: string;
+      status?: string;
+      timestamp?: Date;
+    }[];
   };
   isSalesCounted?: boolean;
   isStockRestored?: boolean;
@@ -158,12 +168,24 @@ const OrderSchema: Schema<IOrder> = new Schema(
       district: { type: String, default: '' },
       thana: { type: String, default: '' },
     },
+    warehouseId: { type: String, default: '', index: true },
+    warehouseName: { type: String, default: '' },
     shippingDetails: {
       courierName: { type: String },
+      courierAccountId: { type: String },
+      courierAccountName: { type: String },
       trackingId: { type: String },
       consignmentId: { type: String },
       trackingUrl: { type: String },
       courierStatus: { type: String },
+      deliveryNote: { type: String },
+      trackingUpdates: [
+        {
+          message: { type: String },
+          status: { type: String },
+          timestamp: { type: Date, default: Date.now },
+        },
+      ],
     },
     isSalesCounted: { type: Boolean, default: false },
     isStockRestored: { type: Boolean, default: false },

@@ -112,7 +112,7 @@ function UsersContent() {
   const [adminName, setAdminName] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [adminImage, setAdminImage] = useState('');
-  const [assignRole, setAssignRole] = useState<'admin' | 'manager' | 'moderator' | 'user'>('admin');
+  const [assignRole, setAssignRole] = useState<'admin' | 'manager' | 'moderator' | 'store_manager' | 'user'>('admin');
   const [isAssigning, setIsAssigning] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -654,15 +654,16 @@ function UsersContent() {
                     </TableCell>
                     <TableCell>
                       <Badge 
-                        variant={user.role === 'admin' || user.role === 'manager' || user.role === 'moderator' ? 'default' : 'outline'}
+                        variant={user.role === 'admin' || user.role === 'manager' || user.role === 'moderator' || user.role === 'store_manager' ? 'default' : 'outline'}
                         className={`
                           capitalize px-2.5 py-0.5 rounded-full font-bold text-[10px] tracking-wider
                           ${user.role === 'admin' ? 'bg-blue-600 hover:bg-blue-700 text-white' : ''}
                           ${user.role === 'manager' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''}
                           ${user.role === 'moderator' ? 'bg-purple-600 hover:bg-purple-700 text-white' : ''}
+                          ${user.role === 'store_manager' ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : ''}
                         `}
                       >
-                        {user.role}
+                        {user.role === 'store_manager' ? 'Store Manager' : user.role}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-slate-500 text-xs">
@@ -733,6 +734,15 @@ function UsersContent() {
                               </DropdownMenuItem>
                             )}
 
+                            {user.role !== 'store_manager' && (
+                              <DropdownMenuItem 
+                                onClick={() => handleUpdateRole(user._id, 'store_manager')}
+                                className="cursor-pointer text-primary font-bold text-xs"
+                              >
+                                <Store className="mr-2 h-3.5 w-3.5 text-primary" /> Make Store Manager
+                              </DropdownMenuItem>
+                            )}
+
                             {user.role !== 'user' && (
                               <DropdownMenuItem 
                                 onClick={() => handleUpdateRole(user._id, 'user')}
@@ -785,10 +795,10 @@ function UsersContent() {
                 }
                 badge={
                   <Badge 
-                    variant={user.role === 'admin' || user.role === 'manager' || user.role === 'moderator' ? 'default' : 'outline'}
-                    className={`text-[10px] px-2 py-0 font-bold ${user.role === 'admin' ? 'bg-blue-600 text-white' : user.role === 'manager' ? 'bg-emerald-600 text-white' : user.role === 'moderator' ? 'bg-purple-600 text-white' : ''}`}
+                    variant={user.role === 'admin' || user.role === 'manager' || user.role === 'moderator' || user.role === 'store_manager' ? 'default' : 'outline'}
+                    className={`text-[10px] px-2 py-0 font-bold ${user.role === 'admin' ? 'bg-blue-600 text-white' : user.role === 'manager' ? 'bg-emerald-600 text-white' : user.role === 'moderator' ? 'bg-purple-600 text-white' : user.role === 'store_manager' ? 'bg-primary text-primary-foreground' : ''}`}
                   >
-                    {user.role}
+                    {user.role === 'store_manager' ? 'Store Manager' : user.role}
                   </Badge>
                 }
                 footer={
@@ -830,6 +840,11 @@ function UsersContent() {
                         {user.role !== 'moderator' && (
                           <DropdownMenuItem onClick={() => handleUpdateRole(user._id, 'moderator')} className="text-purple-600 font-bold text-xs">
                             <UserCog className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Make Moderator
+                          </DropdownMenuItem>
+                        )}
+                        {user.role !== 'store_manager' && (
+                          <DropdownMenuItem onClick={() => handleUpdateRole(user._id, 'store_manager')} className="text-primary font-bold text-xs">
+                            <Store className="mr-1.5 h-3.5 w-3.5 text-primary" /> Make Store Manager
                           </DropdownMenuItem>
                         )}
                         {user.role !== 'user' && (
@@ -988,6 +1003,7 @@ function UsersContent() {
                   { id: 'admin', label: 'Admin', desc: 'Full admin access' },
                   { id: 'manager', label: 'Manager', desc: 'Products & Orders' },
                   { id: 'moderator', label: 'Moderator', desc: 'Order review & CMS' },
+                  { id: 'store_manager', label: 'Store Manager', desc: 'Warehouse Orders & Courier Hub' },
                   { id: 'user', label: 'User / Customer', desc: 'Standard account' },
                 ].map((r) => {
                   const isSelected = assignRole === r.id;

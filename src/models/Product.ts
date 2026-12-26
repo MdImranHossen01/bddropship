@@ -67,6 +67,7 @@ export interface IProduct extends Document {
   metaTitle?: string;
   metaDescription?: string;
   videoUrl?: string;
+  courierAccountId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -162,6 +163,7 @@ const ProductSchema: Schema<IProduct> = new Schema(
     metaTitle: { type: String, maxlength: 70 },
     metaDescription: { type: String, maxlength: 160 },
     videoUrl: { type: String },
+    courierAccountId: { type: String, default: '', index: true },
   },
   { timestamps: true }
 );

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import mongoose from 'mongoose';
 import Order from '@/models/Order';
 import '@/models/Product';
 import ResellerOrder from '@/models/ResellerOrder';
@@ -73,7 +72,7 @@ export async function POST(
     const body = await req.json().catch(() => ({}));
 
     await connectToDatabase();
-    
+
     const resellerId = await getResellerId(session.user.id);
 
     // Fetch the reseller order and populate the mother products to check uploadedBy
@@ -165,7 +164,7 @@ export async function POST(
     } : {});
 
     const recipientPhone = (addr.phone || resellerOrder.customer?.phone || '').replace(/\D/g, '').slice(-11);
-    
+
     // Validate required courier fields
     if (!recipientPhone) {
       await Order.updateOne({ _id: order._id }, { $unset: { 'shippingDetails.courierStatus': '' } });
@@ -188,17 +187,13 @@ export async function POST(
 
     let pStoreId = body.store_id || (r?.courierConfig?.pathao?.storeId ? Number(r.courierConfig.pathao.storeId) : undefined);
 
-    const pClientId = pathao?.clientId;
-    const pClientSecret = pathao?.clientSecret;
+    const pApiToken = pathao?.apiToken;
 
     // Auto-discover or create Pathao store if missing for this reseller
-    if (targetCourier === 'pathao' && !pStoreId && r?.pickupAddress?.address && r?.pickupAddress?.phone && pClientId && pClientSecret) {
+    if (targetCourier === 'pathao' && !pStoreId && r?.pickupAddress?.address && r?.pickupAddress?.phone && pApiToken) {
       try {
         const autoProvider = new PathaoProvider({
-          clientId: pClientId,
-          clientSecret: pClientSecret,
-          username: pathao?.username,
-          password: pathao?.password,
+          apiToken: pApiToken,
           isSandbox: pathao?.isSandbox,
         });
         const autoStore = await autoProvider.findOrCreateStoreForReseller({
@@ -265,9 +260,9 @@ export async function POST(
       // Extra fields for Pathao/RedX
       store_id: targetCourier === 'redx' ? (redxStoreId ? String(redxStoreId) : undefined) : (pStoreId ? String(pStoreId) : undefined),
       pickup_store_id: redxStoreId,
-      city_id: body.city_id || 1,
-      zone_id: body.zone_id || 1,
-      area_id: body.area_id || 1,
+      city_id: body.city_id || undefined,
+      zone_id: body.zone_id || undefined,
+      area_id: body.area_id || undefined,
       item_weight: Number(body.item_weight || body.weight) > 0 ? Number(body.item_weight || body.weight) : computeResellerOrderWeight(resellerOrder.items),
     };
 
@@ -285,16 +280,13 @@ export async function POST(
       provider = new SteadfastProvider(sApiKey, sSecretKey);
       courierName = 'Steadfast';
     } else if (targetCourier === 'pathao') {
-      if (!pClientId || !pClientSecret) {
+      if (!pApiToken) {
         await Order.updateOne({ _id: order._id }, { $unset: { 'shippingDetails.courierStatus': '' } });
-        return NextResponse.json({ message: 'Pathao API credentials are not configured in settings.' }, { status: 400 });
+        return NextResponse.json({ message: 'Pathao API V2.0 Token is not configured in settings.' }, { status: 400 });
       }
       provider = new PathaoProvider({
-        clientId: pClientId,
-        clientSecret: pClientSecret,
+        apiToken: pApiToken,
         storeId: String(pStoreId || ''),
-        username: pathao?.username,
-        password: pathao?.password,
         isSandbox: pathao?.isSandbox,
       });
       courierName = 'Pathao';
@@ -323,7 +315,7 @@ export async function POST(
         trackingUrl: result.tracking_url,
         courierStatus: result.status,
       };
-      
+
       order.status = 'Ready for Delivery';
       await order.save();
 
@@ -338,9 +330,9 @@ export async function POST(
       resellerOrder.status = 'Ready for Delivery';
       await resellerOrder.save();
 
-      return NextResponse.json({ 
-        message: `${courierName} booked successfully`, 
-        trackingCode: result.tracking_code 
+      return NextResponse.json({
+        message: `${courierName} booked successfully`,
+        trackingCode: result.tracking_code
       });
     } else {
       // Release the claim on failure
@@ -348,7 +340,7 @@ export async function POST(
         { _id: order._id },
         { $unset: { 'shippingDetails.courierStatus': '' } }
       );
-      return NextResponse.json({ 
+      return NextResponse.json({
         message: result.message || `${courierName} booking failed`,
         details: result
       }, { status: 400 });
@@ -360,17 +352,17 @@ export async function POST(
       const { orderId } = await params;
       const resellerOrder = await ResellerOrder.findById(orderId);
       if (resellerOrder && resellerOrder.motherOrderId) {
-         await Order.updateOne(
-           { _id: resellerOrder.motherOrderId },
-           { $unset: { 'shippingDetails.courierStatus': '' } }
-         );
+        await Order.updateOne(
+          { _id: resellerOrder.motherOrderId },
+          { $unset: { 'shippingDetails.courierStatus': '' } }
+        );
       }
     } catch (e) {
       console.error('Failed to release booking claim:', e);
     }
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Internal server error during courier booking',
-      debug: error.message 
+      debug: error.message
     }, { status: 500 });
   }
 }

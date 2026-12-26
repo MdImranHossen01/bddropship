@@ -32,17 +32,14 @@ export async function POST(
 
     const settings = await GlobalSettings.findOne();
     const pathaoConfig = settings?.courierConfig?.pathao;
-    if (!pathaoConfig?.clientId || !pathaoConfig?.clientSecret) {
+    if (!pathaoConfig?.apiToken) {
       return NextResponse.json({
-        error: 'Pathao courier credentials are not configured in Admin Settings > Courier.',
+        error: 'Pathao API V2.0 Token is not configured in Admin Settings > Courier.',
       }, { status: 400 });
     }
 
     const provider = new PathaoProvider({
-      clientId: pathaoConfig.clientId,
-      clientSecret: pathaoConfig.clientSecret,
-      username: pathaoConfig.username,
-      password: pathaoConfig.password,
+      apiToken: pathaoConfig.apiToken,
       isSandbox: pathaoConfig.isSandbox,
     });
 

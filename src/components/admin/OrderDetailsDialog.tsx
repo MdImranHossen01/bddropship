@@ -11,7 +11,8 @@ import {
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, Mail, Phone, MapPin, CreditCard, Calendar, Truck, ExternalLink, FileText, Printer, Trash2, PlusCircle, Edit, X, MessageSquare, Lock, Tag, Store, Package, Copy } from 'lucide-react';
+import { Loader2, Mail, Phone, MapPin, CreditCard, Calendar, Truck, ExternalLink, FileText, Printer, Trash2, PlusCircle, Edit, X, MessageSquare, Lock, Tag, Store, Package, Copy, RotateCcw } from 'lucide-react';
+import { getSteadfastAccounts, getWarehouses } from '@/lib/steadfastAccounts';
 import { format, isValid } from 'date-fns';
 import { toast } from 'sonner';
 import { generateInvoicePDF } from '@/lib/invoice-generator';
@@ -102,11 +103,33 @@ export default function OrderDetailsDialog({
 
   // Selected Courier Tab
   const [selectedCourier, setSelectedCourier] = useState<'steadfast' | 'pathao' | 'redx'>('steadfast');
+  const [selectedSteadfastAccountId, setSelectedSteadfastAccountId] = useState<string>('');
 
-  const isSteadfastConfigured = Boolean(settings?.courierConfig?.steadfast?.apiKey && settings?.courierConfig?.steadfast?.secretKey);
-  const isPathaoConfigured = Boolean(settings?.courierConfig?.pathao?.clientId && settings?.courierConfig?.pathao?.clientSecret);
-  const isRedxConfigured = Boolean(settings?.courierConfig?.redx?.apiKey);
+  const steadfastAccounts = getSteadfastAccounts(settings?.courierConfig);
+  const warehouses = getWarehouses(settings?.courierConfig);
+  const isSteadfastConfigured = steadfastAccounts.length > 0;
+  const isPathaoConfigured = Boolean(settings?.courierConfig?.pathao?.apiToken);
+  const isRedxConfigured = Boolean(settings?.courierConfig?.redx?.apiKey || warehouses.some((w) => w.redxApiKey));
   const hasAnyCourier = isSteadfastConfigured || isPathaoConfigured || isRedxConfigured;
+
+  // Auto-select order's assigned warehouse or default warehouse
+  useEffect(() => {
+    const activeList = selectedCourier === 'steadfast' ? steadfastAccounts : warehouses;
+    if (activeList.length > 0) {
+      const preferredId =
+        order?.warehouseId ||
+        order?.items?.find((it: any) => it?.product?.courierAccountId)?.product?.courierAccountId;
+      if (preferredId && activeList.some((a) => a.id === preferredId)) {
+        setSelectedSteadfastAccountId(preferredId);
+        return;
+      }
+      const stillValid = activeList.some((a) => a.id === selectedSteadfastAccountId);
+      if (!stillValid) {
+        const def = activeList.find((a) => a.isDefault) || activeList[0];
+        setSelectedSteadfastAccountId(def.id);
+      }
+    }
+  }, [settings, order, selectedCourier]);
 
   // Auto-select first configured courier
   useEffect(() => {
@@ -1023,7 +1046,14 @@ export default function OrderDetailsDialog({
                   <div className="flex justify-between items-start gap-2">
                     <div>
                       <p className="text-xs text-muted-foreground">Courier Service</p>
-                      <p className="font-bold text-sm">{order.shippingDetails.courierName || 'Courier'}</p>
+                      <p className="font-bold text-sm">
+                        {order.shippingDetails.courierName || 'Courier'}
+                        {order.shippingDetails.courierAccountName && (
+                          <span className="ml-1.5 text-xs font-semibold text-primary">
+                            • {order.shippingDetails.courierAccountName}
+                          </span>
+                        )}
+                      </p>
                     </div>
                     <Badge variant="outline" className="bg-background shrink-0">
                       {order.shippingDetails.courierStatus || 'Processing'}
@@ -1083,8 +1113,112 @@ export default function OrderDetailsDialog({
                           </button>
                         </div>
                       </div>
+                      {String(order.shippingDetails.courierName || '').toLowerCase().includes('steadfast') &&
+                        order.status !== 'Delivered' &&
+                        order.status !== 'Cancelled' && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={bookingLoading}
+                            onClick={async () => {
+                              const promptRes = await Swal.fire({
+                                title: 'Request Steadfast Return?',
+                                text: `Submit a return request for Consignment #${order.shippingDetails.consignmentId}`,
+                                input: 'text',
+                                inputPlaceholder: 'Optional reason (e.g. Customer cancelled)...',
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonText: 'Submit Return',
+                                cancelButtonText: 'Cancel',
+                              });
+                              if (!promptRes.isConfirmed) return;
+                              setBookingLoading(true);
+                              try {
+                                const res = await fetch('/api/admin/courier/steadfast/hub', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({
+                                    action: 'create_return',
+                                    orderId: order._id,
+                                    accountId: order.shippingDetails.courierAccountId || order.warehouseId || undefined,
+                                    consignment_id: order.shippingDetails.consignmentId,
+                                    reason: promptRes.value || undefined,
+                                  }),
+                                });
+                                const data = await res.json();
+                                if (res.ok && data.success) {
+                                  toast.success(data.message || 'Return request submitted to Steadfast!');
+                                  onUpdate();
+                                  const updateRes = await fetch(`/api/orders/${orderId}`);
+                                  if (updateRes.ok) setOrder(await updateRes.json());
+                                } else {
+                                  toast.error(data.message || 'Return request failed');
+                                }
+                              } catch {
+                                toast.error('Network error submitting return request');
+                              } finally {
+                                setBookingLoading(false);
+                              }
+                            }}
+                            className="h-7 px-2.5 text-[11px] font-semibold gap-1 shrink-0"
+                          >
+                            <RotateCcw className="h-3 w-3" /> Request Return
+                          </Button>
+                        )}
                     </div>
                   )}
+
+                  {/* Delivery Note sent to Courier */}
+                  {order.shippingDetails.deliveryNote && (
+                    <div className="pt-2 border-t border-primary/10 space-y-0.5">
+                      <p className="text-[11px] font-semibold text-muted-foreground">Delivery Note (Sent to Courier)</p>
+                      <p className="text-xs text-foreground break-words bg-background/60 rounded-md px-2.5 py-1.5 border border-border/60">
+                        {order.shippingDetails.deliveryNote}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Real-Time Courier Tracking Updates / Rider Notes */}
+                  {(() => {
+                    const structuredUpdates: Array<{ message: string; status?: string; timestamp?: string }> =
+                      Array.isArray(order.shippingDetails.trackingUpdates) ? order.shippingDetails.trackingUpdates : [];
+                    const legacyUpdates: Array<{ message: string; status?: string; timestamp?: string }> =
+                      structuredUpdates.length === 0
+                        ? String(order.systemNote || '')
+                            .split('\n')
+                            .map((line) => line.trim())
+                            .filter((line) => /^\[(Steadfast|Pathao|RedX)\]/i.test(line))
+                            .map((message) => ({ message }))
+                        : [];
+                    const allUpdates = [...structuredUpdates, ...legacyUpdates];
+                    if (allUpdates.length === 0) return null;
+                    return (
+                      <div className="pt-2 border-t border-primary/10 space-y-1.5">
+                        <p className="text-[11px] font-bold text-primary">
+                          Courier Tracking Updates ({allUpdates.length})
+                        </p>
+                        <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                          {[...allUpdates].reverse().map((u, idx) => (
+                            <div
+                              key={idx}
+                              className="rounded-md border border-border/70 bg-background/80 px-2.5 py-1.5 text-xs space-y-0.5"
+                            >
+                              <p className="text-foreground font-medium break-words">{u.message}</p>
+                              {(u.status || u.timestamp) && (
+                                <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                                  {u.status ? <span className="capitalize font-semibold">{u.status}</span> : <span />}
+                                  {u.timestamp && (
+                                    <span>{new Date(u.timestamp).toLocaleString()}</span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -1151,6 +1285,56 @@ export default function OrderDetailsDialog({
                         </button>
                       </div>
 
+                      {/* Warehouse Selector for Steadfast, Pathao & RedX */}
+                      {(() => {
+                        const activeList = selectedCourier === 'steadfast' ? steadfastAccounts : warehouses;
+                        if (activeList.length <= 1) return null;
+                        const activeWarehouse = activeList.find((a) => a.id === selectedSteadfastAccountId) || activeList[0];
+                        return (
+                          <div className="space-y-1.5 p-3 rounded-lg border border-border bg-muted/20">
+                            <label
+                              htmlFor="courier-warehouse-select"
+                              className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
+                            >
+                              {selectedCourier === 'steadfast'
+                                ? 'Warehouse / Steadfast Merchant Account'
+                                : selectedCourier === 'pathao'
+                                ? 'Warehouse / Pathao Pickup Store'
+                                : 'Warehouse / RedX Pickup Store'}
+                            </label>
+                            <select
+                              id="courier-warehouse-select"
+                              value={selectedSteadfastAccountId}
+                              onChange={(e) => setSelectedSteadfastAccountId(e.target.value)}
+                              className="w-full h-9 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground outline-none focus:border-primary"
+                            >
+                              {activeList.map((acc) => (
+                                <option key={acc.id} value={acc.id}>
+                                  {acc.name}
+                                  {acc.isDefault ? ' (Default)' : ''}
+                                  {selectedCourier === 'pathao' && acc.pathaoStoreId ? ` — Store #${acc.pathaoStoreId}` : ''}
+                                  {selectedCourier === 'redx' && acc.redxPickupStoreId ? ` — Store #${acc.redxPickupStoreId}` : ''}
+                                </option>
+                              ))}
+                            </select>
+                            {selectedCourier === 'pathao' && (
+                              <p className="text-[10px] text-muted-foreground">
+                                {activeWarehouse?.pathaoStoreId
+                                  ? `Pathao Store ID: ${activeWarehouse.pathaoStoreId}`
+                                  : 'No specific Pathao Store ID set — will use default Pathao Store.'}
+                              </p>
+                            )}
+                            {selectedCourier === 'redx' && (
+                              <p className="text-[10px] text-muted-foreground">
+                                {activeWarehouse?.redxPickupStoreId
+                                  ? `RedX Pickup Store ID: ${activeWarehouse.redxPickupStoreId}`
+                                  : 'No specific RedX Pickup Store ID set — will use default RedX Store.'}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
+
                       <button
                         disabled={
                           bookingLoading ||
@@ -1160,10 +1344,12 @@ export default function OrderDetailsDialog({
                         }
                         onClick={async () => {
                           const courierNameUpper = selectedCourier.toUpperCase();
+                          const activeList = selectedCourier === 'steadfast' ? steadfastAccounts : warehouses;
+                          const chosenWarehouse = activeList.find((a) => a.id === selectedSteadfastAccountId) || activeList[0];
 
                           const result = await Swal.fire({
                             title: `Hand over to ${courierNameUpper}?`,
-                            text: `Are you sure you want to book Order #${order.shortId || String(order._id).slice(-8).toUpperCase()} with ${courierNameUpper}?`,
+                            text: `Are you sure you want to book Order #${order.shortId || String(order._id).slice(-8).toUpperCase()} with ${courierNameUpper}${chosenWarehouse?.name ? ` (${chosenWarehouse.name})` : ''}?`,
                             icon: 'question',
                             showCancelButton: true,
                             confirmButtonColor: '#2563eb',
@@ -1175,7 +1361,10 @@ export default function OrderDetailsDialog({
                           setBookingLoading(true);
                           try {
                             let endpoint = '';
-                            let payload: any = { orderIds: [order._id] };
+                            let payload: any = {
+                              orderIds: [order._id],
+                              ...(chosenWarehouse?.id ? { courierAccountId: chosenWarehouse.id } : {}),
+                            };
 
                             if (selectedCourier === 'steadfast') {
                               endpoint = '/api/admin/courier/steadfast';

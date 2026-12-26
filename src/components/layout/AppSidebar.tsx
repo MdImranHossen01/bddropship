@@ -120,6 +120,10 @@ const data = {
           url: "/admin/orders",
         },
         {
+          title: "Courier Hub",
+          url: "/admin/courier-hub",
+        },
+        {
           title: "Abandoned Carts",
           url: "/admin/abandoned-carts",
         },
@@ -538,7 +542,12 @@ function NavMain({
 }) {
   const { setOpenMobile, isMobile } = useSidebar()
 
+  const isStoreManager = role === 'store_manager';
   const isLimitedStaff = role === 'manager' || role === 'moderator';
+  const storeManagerAllowedPrefixes = [
+    "/admin/orders",
+    "/admin/courier-hub",
+  ];
   const allowedPrefixes = [
     "/admin/dashboard",
     "/admin/products",
@@ -548,6 +557,7 @@ function NavMain({
     "/admin/upcoming-expiry",
     "/admin/low-stock",
     "/admin/orders",
+    "/admin/courier-hub",
     "/admin/offers",
     "/admin/coupons",
     "/admin/chalans",
@@ -569,6 +579,9 @@ function NavMain({
       if (subItem.superOnly && role !== 'super_admin') return false;
       if (subItem.requiresVercelUsage && !showVercelUsage) return false;
       if (subItem.requiresUnifiedInbox && !showUnifiedInbox) return false;
+      if (isStoreManager) {
+        return storeManagerAllowedPrefixes.some(prefix => subItem.url === prefix || subItem.url.startsWith(prefix + "/") || subItem.url.startsWith(prefix + "?"));
+      }
       if (isLimitedStaff) {
         return allowedPrefixes.some(prefix => subItem.url === prefix || subItem.url.startsWith(prefix + "/") || subItem.url.startsWith(prefix + "?"));
       }

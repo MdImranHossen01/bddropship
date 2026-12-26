@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
+import { logActivity, ACTIONS } from '@/lib/activityLogger';
 import connectToDatabase from '@/lib/db';
 import Order from '@/models/Order';
 import '@/models/Product';
 import GlobalSettings from '@/models/GlobalSettings';
 import { PathaoProvider } from '@/lib/shipping/providers/pathao';
+import { resolveWarehouse, getWarehousesForManager } from '@/lib/steadfastAccounts';
 
 function computeOrderWeight(
   items: Array<{
@@ -50,7 +52,7 @@ function computeOrderWeight(
 export async function GET(req: NextRequest) {
   try {
     const session = await auth();
-    if (!session || !(['admin', 'super_admin', 'manager', 'moderator', 'reseller'].includes((session.user as any)?.role))) {
+    if (!session || !(['admin', 'super_admin', 'manager', 'moderator', 'store_manager', 'reseller'].includes((session.user as any)?.role))) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -58,18 +60,15 @@ export async function GET(req: NextRequest) {
     const settings = await GlobalSettings.findOne();
     const pathaoConfig = settings?.courierConfig?.pathao;
 
-    if (!pathaoConfig?.clientId || !pathaoConfig?.clientSecret) {
-      return NextResponse.json({ 
-        message: 'Pathao API credentials are not configured in Settings > Courier.' 
+    if (!pathaoConfig?.apiToken) {
+      return NextResponse.json({
+        message: 'Pathao API V2.0 Token is not configured in Settings > Courier.'
       }, { status: 400 });
     }
 
     const provider = new PathaoProvider({
-      clientId: pathaoConfig.clientId,
-      clientSecret: pathaoConfig.clientSecret,
+      apiToken: pathaoConfig.apiToken,
       storeId: pathaoConfig.storeId,
-      username: pathaoConfig.username,
-      password: pathaoConfig.password,
       isSandbox: pathaoConfig.isSandbox,
     });
 
@@ -101,12 +100,13 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
-    if (!session || !(['admin', 'super_admin', 'manager', 'moderator'].includes((session.user as any)?.role))) {
+    const currentRole = (session?.user as any)?.role;
+    if (!session || !(['admin', 'super_admin', 'manager', 'moderator', 'store_manager'].includes(currentRole))) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
     const body = await req.json();
-    const { orderIds, city_id, zone_id, area_id, store_id, note, weight } = body;
+    const { orderIds, city_id, zone_id, area_id, store_id, note, weight, courierAccountId } = body;
 
     if (!orderIds || !Array.isArray(orderIds) || orderIds.length === 0) {
       return NextResponse.json({ message: 'Order IDs are required' }, { status: 400 });
@@ -116,18 +116,20 @@ export async function POST(req: NextRequest) {
     const settings = await GlobalSettings.findOne();
     const pathaoConfig = settings?.courierConfig?.pathao;
 
-    if (!pathaoConfig?.clientId || !pathaoConfig?.clientSecret) {
-      return NextResponse.json({ 
-        message: 'Pathao API credentials (Client ID & Client Secret) are not configured in Settings > Courier.' 
+    if (!pathaoConfig?.apiToken) {
+      return NextResponse.json({
+        message: 'Pathao API V2.0 Token is not configured in Settings > Courier.'
       }, { status: 400 });
     }
 
+    const isWarehouseManager = currentRole === 'store_manager';
+    const allowedWarehouseIds = isWarehouseManager
+      ? new Set(getWarehousesForManager(settings?.courierConfig, session.user?.id).map((w) => w.id))
+      : null;
+
     const provider = new PathaoProvider({
-      clientId: pathaoConfig.clientId,
-      clientSecret: pathaoConfig.clientSecret,
+      apiToken: pathaoConfig.apiToken,
       storeId: store_id || pathaoConfig.storeId,
-      username: pathaoConfig.username,
-      password: pathaoConfig.password,
       isSandbox: pathaoConfig.isSandbox,
     });
 
@@ -135,10 +137,18 @@ export async function POST(req: NextRequest) {
 
     for (const orderId of orderIds) {
       try {
-        const order = await Order.findById(orderId).populate('items.product', 'weight variants');
+        const order = await Order.findById(orderId).populate('items.product', 'weight variants courierAccountId');
         if (!order) {
           results.push({ id: orderId, success: false, message: 'Order not found' });
           continue;
+        }
+
+        if (isWarehouseManager) {
+          const orderWhId = order.warehouseId || order.shippingDetails?.courierAccountId;
+          if (!orderWhId || !allowedWarehouseIds?.has(orderWhId)) {
+            results.push({ id: orderId, success: false, message: 'Access denied: Order belongs to another warehouse' });
+            continue;
+          }
         }
 
         if (order.shippingDetails?.consignmentId) {
@@ -146,10 +156,19 @@ export async function POST(req: NextRequest) {
           continue;
         }
 
+        const firstProductWh = (order.items || []).find((i: any) => i?.product?.courierAccountId)?.product
+          ? ((order.items || []).find((i: any) => i?.product?.courierAccountId)?.product as any)?.courierAccountId
+          : undefined;
+        let targetWhId = courierAccountId || order.warehouseId || firstProductWh;
+        if (isWarehouseManager && allowedWarehouseIds && (!targetWhId || !allowedWarehouseIds.has(targetWhId))) {
+          targetWhId = order.warehouseId || Array.from(allowedWarehouseIds)[0];
+        }
+        const resolvedWarehouse = resolveWarehouse(settings?.courierConfig, targetWhId);
+
         const addr = order.shippingAddress || {};
         const addressParts = [addr.street, addr.city, addr.state, addr.zipCode].filter(Boolean);
 
-        let orderStoreId = store_id;
+        let orderStoreId = store_id || resolvedWarehouse?.pathaoStoreId || undefined;
         if (!orderStoreId && order.resellerId) {
           const Reseller = (await import('@/models/Reseller')).default;
           const reseller = await Reseller.findById(order.resellerId);
@@ -168,9 +187,9 @@ export async function POST(req: NextRequest) {
           cod_amount: order.paymentStatus === 'Paid' ? 0 : (order.totalAmount || 0),
           note: note || `Order #${order.shortId || order._id.toString().slice(-8).toUpperCase()} - ${itemsSummary.slice(0, 100)}`,
           store_id: orderStoreId || pathaoConfig.storeId,
-          city_id: city_id || 1,
-          zone_id: zone_id || 1,
-          area_id: area_id,
+          city_id: city_id || undefined,
+          zone_id: zone_id || undefined,
+          area_id: area_id || undefined,
           item_weight: Number(weight) > 0 ? Number(weight) : computeOrderWeight(order.items),
           item_quantity: (order.items || []).reduce((acc: number, i: any) => acc + (i.quantity || 1), 0) || 1,
           item_description: itemsSummary.slice(0, 100) || 'Parcel',
@@ -181,10 +200,12 @@ export async function POST(req: NextRequest) {
         if (response.success) {
           order.shippingDetails = {
             courierName: 'Pathao',
+            ...(resolvedWarehouse ? { courierAccountId: resolvedWarehouse.id, courierAccountName: resolvedWarehouse.name } : {}),
             consignmentId: response.consignment_id?.toString(),
             trackingId: response.tracking_code?.toString(),
             trackingUrl: response.tracking_url,
             courierStatus: response.status || 'Pending',
+            deliveryNote: shippingData.note,
           };
 
           if (['Confirmed', 'Paid', 'Order Placed'].includes(order.status)) {
@@ -198,11 +219,11 @@ export async function POST(req: NextRequest) {
           const ResellerOrder = mongoose.models.ResellerOrder || mongoose.model('ResellerOrder');
           await ResellerOrder.updateMany(
             { motherOrderId: order._id },
-            { 
-              $set: { 
+            {
+              $set: {
                 shippingDetails: order.shippingDetails,
                 status: 'Ready for Delivery'
-              } 
+              }
             }
           );
 
@@ -226,6 +247,17 @@ export async function POST(req: NextRequest) {
 
     const successCount = results.filter(r => r.success).length;
     const failCount = results.length - successCount;
+
+    if (successCount > 0) {
+      await logActivity({
+        userId: session.user?.id,
+        userEmail: session.user?.email || undefined,
+        role: currentRole,
+        action: ACTIONS.BOOK_COURIER,
+        resource: 'Courier',
+        details: { courier: 'Pathao', successCount, failCount, orderIds },
+      });
+    }
 
     return NextResponse.json({
       message: `Processed ${results.length} orders. Success: ${successCount}, Failed: ${failCount}`,

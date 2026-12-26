@@ -77,6 +77,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { slugify, sanitizeSlugInput } from '@/lib/slugify';
+import { getWarehouses, SteadfastAccount } from '@/lib/steadfastAccounts';
 
 const NovelEditor = dynamic(() => import('@/components/editor/NovelEditor'), {
   ssr: false,
@@ -110,6 +111,7 @@ const productSchema = z.object({
   isFlashSale: z.boolean().optional(),
   isPublished: z.boolean(),
   isShared: z.boolean().optional(),
+  courierAccountId: z.string().optional(),
   attributes: z.array(z.object({
     key: z.string(),
     value: z.string()
@@ -298,6 +300,7 @@ export function ProductForm({ initialData, isReseller = false }: ProductFormProp
     isNewArrival: initialData?.isNewArrival ?? false,
     isFlashSale: initialData?.isFlashSale ?? false,
     isShared: initialData?.isShared ?? true,
+    courierAccountId: initialData?.courierAccountId || '',
     attributes: initialData?.attributes || [],
     variants: (() => {
       if (!initialData?.variants) return [];
@@ -360,6 +363,7 @@ export function ProductForm({ initialData, isReseller = false }: ProductFormProp
   });
 
   const hasVariants = variantFields.length > 0;
+  const [warehouses, setWarehouses] = useState<SteadfastAccount[]>([]);
 
   const handleAddColorVariant = () => {
     // Immediately clean main gallery images and main pricing section when a variant is added
@@ -588,6 +592,9 @@ export function ProductForm({ initialData, isReseller = false }: ProductFormProp
           const settingsData = await settingsRes.json();
           if (settingsData?.platformCommissionRate !== undefined) {
             setPlatformCommissionRate(Number(settingsData.platformCommissionRate));
+          }
+          if (!isReseller && settingsData?.courierConfig) {
+            setWarehouses(getWarehouses(settingsData.courierConfig));
           }
         }
         if (isReseller && resellerSettingsRes && resellerSettingsRes.ok) {
@@ -2063,6 +2070,31 @@ export function ProductForm({ initialData, isReseller = false }: ProductFormProp
                   className="h-4 w-4 accent-primary cursor-pointer hover:scale-110 transition-transform"
                 />
               </div>
+
+              {!isReseller && (
+                <div className="pt-3 border-t border-border space-y-1.5">
+                  <Label htmlFor="product-warehouse" className="text-xs font-bold">
+                    Warehouse / Store
+                  </Label>
+                  <select
+                    id="product-warehouse"
+                    {...form.register('courierAccountId')}
+                    className="w-full h-10 rounded-lg border border-input bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
+                  >
+                    <option value="">-- Use Default Warehouse --</option>
+                    {warehouses.map((wh) => (
+                      <option key={wh.id} value={wh.id}>
+                        {wh.name}
+                        {wh.managerName ? ` — Manager: ${wh.managerName}` : ''}
+                        {wh.isDefault ? ' (Default)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-muted-foreground">
+                    Orders for this product will automatically route to this warehouse &amp; its assigned Store Manager.
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

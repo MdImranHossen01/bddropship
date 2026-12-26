@@ -181,6 +181,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
       
       if (token.email === 'imranshuvo101@gmail.com' && !token.isImpersonated) {
         token.role = 'super_admin';
+      } else if (token.role === 'warehouse_manager') {
+        token.role = 'store_manager';
       }
       
       return token;

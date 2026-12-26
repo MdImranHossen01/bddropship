@@ -28,7 +28,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Loader2, Truck, CreditCard, BarChart3, Settings2, Zap, ShieldCheck, CheckCircle2, XCircle, AlertCircle, RefreshCcw, ExternalLink, Globe, X, Wallet, Banknote, Eye, QrCode } from 'lucide-react';
+import { Loader2, Truck, CreditCard, BarChart3, Settings2, Zap, ShieldCheck, CheckCircle2, XCircle, AlertCircle, RefreshCcw, ExternalLink, Globe, X, Wallet, Banknote, Eye, QrCode, Plus, Trash2, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Select,
@@ -100,12 +100,21 @@ const marketingSettingsSchema = z.object({
       apiKey: z.string().nullish().transform(val => val ?? ''),
       secretKey: z.string().nullish().transform(val => val ?? ''),
     }).nullable().optional(),
+    steadfastAccounts: z.array(z.object({
+      id: z.string(),
+      name: z.string().default(''),
+      apiKey: z.string().default(''),
+      secretKey: z.string().default(''),
+      isDefault: z.boolean().default(false),
+      managerUserId: z.string().nullish().transform(val => val ?? ''),
+      managerName: z.string().nullish().transform(val => val ?? ''),
+      pathaoStoreId: z.string().nullish().transform(val => val ?? ''),
+      redxPickupStoreId: z.string().nullish().transform(val => val ?? ''),
+      redxApiKey: z.string().nullish().transform(val => val ?? ''),
+    })).optional().default([]),
     pathao: z.object({
-      clientId: z.string().nullish().transform(val => val ?? ''),
-      clientSecret: z.string().nullish().transform(val => val ?? ''),
+      apiToken: z.string().nullish().transform(val => val ?? ''),
       storeId: z.string().nullish().transform(val => val ?? ''),
-      username: z.string().nullish().transform(val => val ?? ''),
-      password: z.string().nullish().transform(val => val ?? ''),
       isSandbox: z.boolean().default(false),
     }).nullable().optional(),
     redx: z.object({
@@ -143,6 +152,55 @@ export default function MarketingSettingsPage() {
   const [trackingStatus, setTrackingStatus] = useState<TrackingStatus>(null);
   const [trackingStatusLoading, setTrackingStatusLoading] = useState(false);
   const [showQrPreviewModal, setShowQrPreviewModal] = useState(false);
+  const [warehouseManagers, setWarehouseManagers] = useState<{ _id: string; name: string; email?: string; phone?: string; role?: string; isWarehouseManager?: boolean }[]>([]);
+  const [pathaoStores, setPathaoStores] = useState<{ store_id: string; store_name: string }[]>([]);
+  const [redxStores, setRedxStores] = useState<{ id: string; name: string }[]>([]);
+  const [loadingCourierStores, setLoadingCourierStores] = useState<'pathao' | 'redx' | null>(null);
+
+  const handleLoadCourierStores = async (provider: 'pathao' | 'redx') => {
+    setLoadingCourierStores(provider);
+    try {
+      const res = await fetch(`/api/admin/courier/${provider}?type=stores`);
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.message || `Failed to load ${provider} stores`);
+        return;
+      }
+      const list = Array.isArray(data.stores) ? data.stores : [];
+      if (provider === 'pathao') {
+        setPathaoStores(
+          list.map((s: any) => ({
+            store_id: String(s.store_id ?? s.id ?? ''),
+            store_name: String(s.store_name ?? s.name ?? `Store ${s.store_id ?? s.id}`),
+          })).filter((s: any) => s.store_id)
+        );
+        toast.success(`Loaded ${list.length} Pathao store(s)`);
+      } else {
+        setRedxStores(
+          list.map((s: any) => ({
+            id: String(s.id ?? s.store_id ?? ''),
+            name: String(s.name ?? s.store_name ?? `Store ${s.id ?? s.store_id}`),
+          })).filter((s: any) => s.id)
+        );
+        toast.success(`Loaded ${list.length} RedX pickup store(s)`);
+      }
+    } catch {
+      toast.error(`Error loading ${provider} stores`);
+    } finally {
+      setLoadingCourierStores(null);
+    }
+  };
+
+  useEffect(() => {
+    fetch('/api/admin/users?eligibleWarehouseManagers=true')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.users && Array.isArray(data.users)) {
+          setWarehouseManagers(data.users);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const form = useForm<MarketingSettingsFormValues>({
     resolver: zodResolver(marketingSettingsSchema) as any,
@@ -190,7 +248,8 @@ export default function MarketingSettingsPage() {
       courierConfig: {
         activeProvider: 'steadfast',
         steadfast: { apiKey: '', secretKey: '' },
-        pathao: { clientId: '', clientSecret: '', storeId: '', username: '', password: '', isSandbox: false },
+        steadfastAccounts: [],
+        pathao: { apiToken: '', storeId: '', isSandbox: false },
         redx: { apiKey: '', isSandbox: false },
         bdCourier: { apiKey: '' },
       },
@@ -280,12 +339,30 @@ export default function MarketingSettingsPage() {
                     apiKey: result.data.courierConfig?.steadfast?.apiKey || '',
                     secretKey: result.data.courierConfig?.steadfast?.secretKey || '',
                   },
+                  steadfastAccounts: (() => {
+                    const accs = result.data.courierConfig?.steadfastAccounts || [];
+                    if (accs.length > 0) return accs;
+                    const legKey = result.data.courierConfig?.steadfast?.apiKey || '';
+                    const legSec = result.data.courierConfig?.steadfast?.secretKey || '';
+                    if (legKey || legSec) {
+                      return [{
+                        id: 'default',
+                        name: 'Default Warehouse',
+                        apiKey: legKey,
+                        secretKey: legSec,
+                        isDefault: true,
+                        managerUserId: '',
+                        managerName: '',
+                        pathaoStoreId: result.data.courierConfig?.pathao?.storeId || '',
+                        redxPickupStoreId: '',
+                        redxApiKey: '',
+                      }];
+                    }
+                    return [];
+                  })(),
                   pathao: {
-                    clientId: result.data.courierConfig?.pathao?.clientId || '',
-                    clientSecret: result.data.courierConfig?.pathao?.clientSecret || '',
+                    apiToken: result.data.courierConfig?.pathao?.apiToken || '',
                     storeId: result.data.courierConfig?.pathao?.storeId || '',
-                    username: result.data.courierConfig?.pathao?.username || '',
-                    password: result.data.courierConfig?.pathao?.password || '',
                     isSandbox: result.data.courierConfig?.pathao?.isSandbox ?? false,
                   },
                   redx: {
@@ -1337,53 +1414,332 @@ export default function MarketingSettingsPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
-                  {/* Steadfast Courier */}
-                  <div className="p-4 rounded-xl border bg-muted/20 space-y-3">
-                    <div className="flex items-center justify-between">
+                  {/* Multi-Warehouse & Steadfast Accounts */}
+                  <div className="p-4 rounded-xl border bg-muted/20 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-foreground">🚚 Steadfast Courier</span>
-                        <span className="text-[10px] bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-400 font-semibold px-2 py-0.5 rounded-full">
-                          Steadfast API
+                        <span className="font-bold text-sm text-foreground">🏭 Warehouses &amp; Steadfast Accounts</span>
+                        <span className="text-[10px] bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
+                          {(form.watch('courierConfig.steadfastAccounts') || []).length} Warehouse(s)
                         </span>
                       </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <FormField
-                        control={form.control}
-                        name="courierConfig.steadfast.apiKey"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="font-bold text-xs">Steadfast API Key</FormLabel>
-                            <FormControl>
-                              <Input type="text" placeholder="e.g. Okblxdrgj9qqzyzajhvmc3is3nnaxcd8" {...field} className="h-10 rounded-lg text-xs font-mono" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {form.watch('courierConfig.pathao.apiToken') && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={loadingCourierStores === 'pathao'}
+                            className="h-8 text-[11px] gap-1"
+                            onClick={() => handleLoadCourierStores('pathao')}
+                          >
+                            {loadingCourierStores === 'pathao' && <Loader2 className="h-3 w-3 animate-spin" />}
+                            Load Pathao Stores
+                          </Button>
                         )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="courierConfig.steadfast.secretKey"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="font-bold text-xs">Steadfast Secret Key</FormLabel>
-                            <FormControl>
-                              <Input type="text" placeholder="e.g. yq25rvb2a1iajxoznxtvofem" {...field} className="h-10 rounded-lg text-xs font-mono" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                        {(form.watch('courierConfig.redx.apiKey') || (form.watch('courierConfig.steadfastAccounts') || []).some((a) => Boolean(a.redxApiKey))) && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={loadingCourierStores === 'redx'}
+                            className="h-8 text-[11px] gap-1"
+                            onClick={() => handleLoadCourierStores('redx')}
+                          >
+                            {loadingCourierStores === 'redx' && <Loader2 className="h-3 w-3 animate-spin" />}
+                            Load RedX Stores
+                          </Button>
                         )}
-                      />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs gap-1.5"
+                          onClick={() => {
+                            const current = form.getValues('courierConfig.steadfastAccounts') || [];
+                            const next = [
+                              ...current,
+                              {
+                                id: `sf-${Date.now()}`,
+                                name: current.length === 0 ? 'Main Warehouse' : `Warehouse ${current.length + 1}`,
+                                apiKey: '',
+                                secretKey: '',
+                                isDefault: current.length === 0,
+                                managerUserId: '',
+                                managerName: '',
+                                pathaoStoreId: '',
+                                redxPickupStoreId: '',
+                                redxApiKey: '',
+                              },
+                            ];
+                            form.setValue('courierConfig.steadfastAccounts', next, { shouldDirty: true });
+                          }}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add Warehouse / Merchant
+                        </Button>
+                      </div>
                     </div>
+
+                    <p className="text-xs text-muted-foreground">
+                      Configure multiple warehouses (e.g. Dhaka Warehouse, Branch Warehouse). Steadfast uses per-warehouse API keys, while Pathao &amp; RedX reuse the single API below and route by each warehouse&apos;s Store ID.
+                    </p>
+
+                    {(() => {
+                      const accounts = form.watch('courierConfig.steadfastAccounts') || [];
+                      if (accounts.length === 0) {
+                        return (
+                          <div className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                            No Steadfast accounts added yet. Click <strong>Add Warehouse / Merchant</strong> above to configure your first account.
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="space-y-3">
+                          {accounts.map((acc, idx) => (
+                            <div
+                              key={acc.id || idx}
+                              className={`p-3.5 rounded-xl border bg-background space-y-3 ${
+                                acc.isDefault ? 'border-primary/40 ring-1 ring-primary/15' : 'border-border'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-foreground">
+                                    #{idx + 1} {acc.name || `Warehouse ${idx + 1}`}
+                                  </span>
+                                  {acc.isDefault && (
+                                    <Badge variant="secondary" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/20">
+                                      Default
+                                    </Badge>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  {!acc.isDefault && (
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-7 text-[11px] px-2 text-muted-foreground hover:text-primary gap-1"
+                                      onClick={() => {
+                                        const updated = accounts.map((a, i) => ({
+                                          ...a,
+                                          isDefault: i === idx,
+                                        }));
+                                        form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      }}
+                                    >
+                                      <Star className="h-3 w-3" />
+                                      Set Default
+                                    </Button>
+                                  )}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                                    title="Remove account"
+                                    onClick={() => {
+                                      const filtered = accounts.filter((_, i) => i !== idx);
+                                      if (filtered.length > 0 && !filtered.some((a) => a.isDefault)) {
+                                        filtered[0] = { ...filtered[0], isDefault: true };
+                                      }
+                                      form.setValue('courierConfig.steadfastAccounts', filtered, { shouldDirty: true });
+                                      if (filtered.length === 0) {
+                                        form.setValue('courierConfig.steadfast.apiKey', '');
+                                        form.setValue('courierConfig.steadfast.secretKey', '');
+                                      }
+                                    }}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">Warehouse / Merchant Name</Label>
+                                  <Input
+                                    type="text"
+                                    placeholder="e.g. Dhaka Warehouse"
+                                    value={acc.name || ''}
+                                    onChange={(e) => {
+                                      const updated = accounts.map((a, i) =>
+                                        i === idx ? { ...a, name: e.target.value } : a
+                                      );
+                                      form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                    }}
+                                    className="h-10 rounded-lg text-xs"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">Store Manager</Label>
+                                  <select
+                                    value={acc.managerUserId || ''}
+                                    onChange={(e) => {
+                                      const selectedId = e.target.value;
+                                      const mgr = warehouseManagers.find((m) => m._id === selectedId);
+                                      const updated = accounts.map((a, i) =>
+                                        i === idx
+                                          ? {
+                                              ...a,
+                                              managerUserId: selectedId,
+                                              managerName: mgr ? mgr.name : '',
+                                            }
+                                          : a
+                                      );
+                                      form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                    }}
+                                    className="w-full h-10 rounded-lg border border-input bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
+                                  >
+                                    <option value="">-- No Manager Assigned --</option>
+                                    {warehouseManagers.map((m) => (
+                                      <option key={m._id} value={m._id}>
+                                        {m.name}{m.role ? ` [${m.role}]` : ''} ({m.phone || m.email})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">Steadfast API Key</Label>
+                                  <Input
+                                    type="text"
+                                    placeholder="Steadfast API Key"
+                                    value={acc.apiKey || ''}
+                                    onChange={(e) => {
+                                      const updated = accounts.map((a, i) =>
+                                        i === idx ? { ...a, apiKey: e.target.value } : a
+                                      );
+                                      form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      if (acc.isDefault) {
+                                        form.setValue('courierConfig.steadfast.apiKey', e.target.value);
+                                      }
+                                    }}
+                                    className="h-10 rounded-lg text-xs font-mono"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">Steadfast Secret Key</Label>
+                                  <Input
+                                    type="text"
+                                    placeholder="Steadfast Secret Key"
+                                    value={acc.secretKey || ''}
+                                    onChange={(e) => {
+                                      const updated = accounts.map((a, i) =>
+                                        i === idx ? { ...a, secretKey: e.target.value } : a
+                                      );
+                                      form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      if (acc.isDefault) {
+                                        form.setValue('courierConfig.steadfast.secretKey', e.target.value);
+                                      }
+                                    }}
+                                    className="h-10 rounded-lg text-xs font-mono"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Optional Pathao & RedX Store / API Mapping */}
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-border/60">
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">Pathao Store ID (Optional)</Label>
+                                  {pathaoStores.length > 0 ? (
+                                    <select
+                                      value={acc.pathaoStoreId || ''}
+                                      onChange={(e) => {
+                                        const updated = accounts.map((a, i) =>
+                                          i === idx ? { ...a, pathaoStoreId: e.target.value } : a
+                                        );
+                                        form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      }}
+                                      className="w-full h-10 rounded-lg border border-input bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
+                                    >
+                                      <option value="">-- Use Default Pathao Store --</option>
+                                      {pathaoStores.map((s) => (
+                                        <option key={s.store_id} value={s.store_id}>
+                                          {s.store_name} (ID: {s.store_id})
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <Input
+                                      type="text"
+                                      placeholder="e.g. 12345 (Default Pathao Store)"
+                                      value={acc.pathaoStoreId || ''}
+                                      onChange={(e) => {
+                                        const updated = accounts.map((a, i) =>
+                                          i === idx ? { ...a, pathaoStoreId: e.target.value } : a
+                                        );
+                                        form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      }}
+                                      className="h-10 rounded-lg text-xs font-mono"
+                                    />
+                                  )}
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">RedX Pickup Store ID (Optional)</Label>
+                                  {redxStores.length > 0 ? (
+                                    <select
+                                      value={acc.redxPickupStoreId || ''}
+                                      onChange={(e) => {
+                                        const updated = accounts.map((a, i) =>
+                                          i === idx ? { ...a, redxPickupStoreId: e.target.value } : a
+                                        );
+                                        form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      }}
+                                      className="w-full h-10 rounded-lg border border-input bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
+                                    >
+                                      <option value="">-- Use Default RedX Store --</option>
+                                      {redxStores.map((s) => (
+                                        <option key={s.id} value={s.id}>
+                                          {s.name} (ID: {s.id})
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <Input
+                                      type="text"
+                                      placeholder="e.g. 67890 (Default RedX Store)"
+                                      value={acc.redxPickupStoreId || ''}
+                                      onChange={(e) => {
+                                        const updated = accounts.map((a, i) =>
+                                          i === idx ? { ...a, redxPickupStoreId: e.target.value } : a
+                                        );
+                                        form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                      }}
+                                      className="h-10 rounded-lg text-xs font-mono"
+                                    />
+                                  )}
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="font-bold text-xs">RedX API Token (Optional — Separate Shop)</Label>
+                                  <Input
+                                    type="password"
+                                    placeholder="Leave blank to use default RedX API Key"
+                                    value={acc.redxApiKey || ''}
+                                    onChange={(e) => {
+                                      const updated = accounts.map((a, i) =>
+                                        i === idx ? { ...a, redxApiKey: e.target.value } : a
+                                      );
+                                      form.setValue('courierConfig.steadfastAccounts', updated, { shouldDirty: true });
+                                    }}
+                                    className="h-10 rounded-lg text-xs font-mono"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Pathao Courier */}
-                  <div className="p-4 rounded-xl border bg-muted/20 space-y-3">
-                    <div className="flex items-center justify-between">
+                  <div className="p-4 rounded-xl border bg-muted/20 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-sm text-foreground">📦 Pathao Courier</span>
-                        <span className="text-[10px] bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-400 font-semibold px-2 py-0.5 rounded-full">
-                          Pathao Aladdin v1 API
+                        <span className="text-[10px] bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full">
+                          Pathao API V2.0
                         </span>
                       </div>
                       <FormField
@@ -1404,61 +1760,29 @@ export default function MarketingSettingsPage() {
                         )}
                       />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      <FormField
-                        control={form.control}
-                        name="courierConfig.pathao.clientId"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="font-bold text-xs">Pathao Client ID <span className="text-red-500">*</span></FormLabel>
-                            <FormControl>
-                              <Input placeholder="Client ID from Developer Portal" {...field} className="h-10 rounded-lg text-xs font-mono" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="courierConfig.pathao.clientSecret"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="font-bold text-xs">Pathao Client Secret <span className="text-red-500">*</span></FormLabel>
-                            <FormControl>
-                              <Input placeholder="Client Secret" {...field} className="h-10 rounded-lg text-xs font-mono" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="courierConfig.pathao.username"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="font-bold text-xs">Merchant Email / Username <span className="text-red-500">*</span></FormLabel>
-                            <FormControl>
-                              <Input placeholder="merchant@email.com" {...field} className="h-10 rounded-lg text-xs" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="courierConfig.pathao.password"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="font-bold text-xs">Merchant Password <span className="text-red-500">*</span></FormLabel>
-                            <FormControl>
-                              <Input type="password" placeholder="••••••••" {...field} className="h-10 rounded-lg text-xs" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="p-2.5 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 rounded-lg text-[11px] text-blue-800 dark:text-blue-300 flex items-center gap-2">
+
+                    {/* Pathao API V2.0 Token */}
+                    <FormField
+                      control={form.control}
+                      name="courierConfig.pathao.apiToken"
+                      render={({ field }) => (
+                        <FormItem className="space-y-1.5">
+                          <FormLabel className="font-bold text-xs">
+                            Pathao API V2.0 Token (api_token)
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="password"
+                              placeholder="pthm1... (Pathao Merchant Portal -> Developer's API -> API V2.0)"
+                              {...field}
+                              className="h-10 rounded-lg text-xs font-mono"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className="p-2.5 bg-primary/5 border border-primary/20 rounded-lg text-[11px] text-foreground flex items-center gap-2">
                       <span>💡 <strong>পিকআপ পয়েন্ট অটোমেশন:</strong> Store ID আলাদা করে দেওয়ার প্রয়োজন নেই। রিসেলারদের পণ্যের ডেলিভারি রিসেলারের নিজস্ব রেজিস্টার্ড পিকআপ পয়েন্ট থেকে এবং মাদার শপের পণ্য মাদার ওয়্যারহাউস থেকে সিস্টেম স্বয়ংক্রিয়ভাবে ডিটেক্ট করবে।</span>
                     </div>
                   </div>

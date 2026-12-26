@@ -45,6 +45,21 @@ export async function GET(req: NextRequest) {
       andConditions.push({ categories: { $in: category.split(',') } });
     }
 
+    const warehouseId = searchParams.get('warehouseId');
+    if (warehouseId && warehouseId !== 'all') {
+      if (warehouseId === 'unassigned') {
+        andConditions.push({
+          $or: [
+            { courierAccountId: '' },
+            { courierAccountId: { $exists: false } },
+            { courierAccountId: null },
+          ],
+        });
+      } else {
+        andConditions.push({ courierAccountId: warehouseId });
+      }
+    }
+
     const uploadedBy = searchParams.get('uploadedBy') || searchParams.get('resellerId');
     if (uploadedBy && uploadedBy !== 'all') {
       if (uploadedBy === 'mother' || uploadedBy === 'null' || uploadedBy === 'admin' || uploadedBy === 'main') {
@@ -220,7 +235,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Invalid JSON request body' }, { status: 400 });
     }
 
-    const { name, slug, description, sku, barcode, categories, brand, tags, images, attributes, variants, batches, isFeatured, isNewArrival, isFlashSale, isPublished, isShared, discountRate, metaTitle, metaDescription, videoUrl } = body;
+    const { name, slug, description, sku, barcode, categories, brand, tags, images, attributes, variants, batches, isFeatured, isNewArrival, isFlashSale, isPublished, isShared, discountRate, metaTitle, metaDescription, videoUrl, courierAccountId } = body;
     const { price, salePrice, purchasePrice, resellerPrice, stock, weight } = body;
 
     // Numeric validation and coercion
@@ -356,6 +371,7 @@ export async function POST(req: NextRequest) {
           metaTitle: metaTitle ? String(metaTitle).slice(0, 70) : undefined,
           metaDescription: metaDescription ? String(metaDescription).slice(0, 160) : undefined,
           videoUrl: videoUrl ? String(videoUrl).trim() : undefined,
+          courierAccountId: courierAccountId ? String(courierAccountId).trim() : '',
         });
 
         revalidateTag('products', 'max');

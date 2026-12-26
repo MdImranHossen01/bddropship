@@ -60,7 +60,9 @@ export default function LoginPage() {
 
       if (callbackUrl) {
         router.replace(callbackUrl);
-      } else if (role === 'admin' || role === 'super_admin') {
+      } else if (role === 'store_manager') {
+        router.replace('/admin/orders');
+      } else if (role === 'admin' || role === 'super_admin' || role === 'manager' || role === 'moderator') {
         router.replace('/admin/dashboard');
       } else if (role === 'reseller') {
         router.replace('/reseller/dashboard');
@@ -101,7 +103,9 @@ export default function LoginPage() {
         } else {
           const sessionRes = await getSession();
           const role = (sessionRes?.user as any)?.role;
-          if (role === 'admin' || role === 'super_admin' || role === 'manager' || role === 'moderator') {
+          if (role === 'store_manager') {
+            router.replace('/admin/orders');
+          } else if (role === 'admin' || role === 'super_admin' || role === 'manager' || role === 'moderator') {
             router.replace('/admin/dashboard');
           } else if (role === 'reseller') {
             router.replace('/reseller/dashboard');

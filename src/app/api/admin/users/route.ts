@@ -19,8 +19,24 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get('search') || '';
     const roleParam = searchParams.get('role');
     const sourceParam = searchParams.get('source') || 'mother'; // 'mother' | 'all' | resellerId
+    const eligibleWarehouseManagers = searchParams.get('eligibleWarehouseManagers') === 'true';
 
     await connectToDatabase();
+
+    if (eligibleWarehouseManagers) {
+      const staffUsers = await User.find({
+        $or: [
+          { role: { $in: ['super_admin', 'admin', 'manager', 'moderator', 'store_manager'] } },
+          { isWarehouseManager: true },
+        ],
+      })
+        .select('_id name email phone role isWarehouseManager')
+        .sort({ role: 1, name: 1 })
+        .limit(200)
+        .lean();
+
+      return NextResponse.json({ users: staffUsers });
+    }
     const mongoose = (await import('mongoose')).default;
     const Reseller = mongoose.models.Reseller || (await import('@/models/Reseller')).default;
 
@@ -189,12 +205,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Email or Mobile Number is required' }, { status: 400 });
     }
 
-    const allowedRoles = ['admin', 'manager', 'moderator', 'user'];
+    const allowedRoles = ['admin', 'manager', 'moderator', 'store_manager', 'user'];
     const targetRole = allowedRoles.includes(role) ? role : 'admin';
     const roleLabels: Record<string, string> = {
       admin: 'Admin',
       manager: 'Manager',
       moderator: 'Moderator',
+      store_manager: 'Store Manager',
       user: 'User',
     };
     const roleDisplayName = roleLabels[targetRole] || targetRole;
@@ -293,10 +310,21 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { userId, role } = await req.json();
+    const { userId, role, isWarehouseManager } = await req.json();
 
-    if (!userId || !['user', 'admin', 'manager', 'moderator'].includes(role)) {
+    if (!userId) {
       return NextResponse.json({ message: 'Invalid data' }, { status: 400 });
+    }
+
+    const hasRoleUpdate = role !== undefined;
+    const hasWarehouseFlagUpdate = typeof isWarehouseManager === 'boolean';
+
+    if (!hasRoleUpdate && !hasWarehouseFlagUpdate) {
+      return NextResponse.json({ message: 'Invalid data' }, { status: 400 });
+    }
+
+    if (hasRoleUpdate && !['user', 'admin', 'manager', 'moderator', 'store_manager'].includes(role)) {
+      return NextResponse.json({ message: 'Invalid role' }, { status: 400 });
     }
 
     await connectToDatabase();
@@ -308,15 +336,29 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ message: 'User not found' }, { status: 404 });
     }
 
-    // Prevent changing role of super_admin
-    if (userToUpdate.role === 'super_admin') {
-      return NextResponse.json({ message: 'Cannot change role of super_admin' }, { status: 403 });
+    // Prevent changing role of super_admin (but allow toggling isWarehouseManager without changing role)
+    if (hasRoleUpdate) {
+      if (userToUpdate.role === 'super_admin') {
+        return NextResponse.json({ message: 'Cannot change role of super_admin' }, { status: 403 });
+      }
+      userToUpdate.role = role;
+      if (role === 'store_manager') {
+        userToUpdate.isWarehouseManager = true;
+      }
     }
 
-    userToUpdate.role = role;
+    if (hasWarehouseFlagUpdate) {
+      userToUpdate.isWarehouseManager = isWarehouseManager;
+    }
+
     await userToUpdate.save();
 
-    return NextResponse.json({ message: `User role updated to ${role} successfully` });
+    return NextResponse.json({
+      message: hasRoleUpdate
+        ? `User role updated to ${role} successfully`
+        : `Store manager status updated successfully`,
+      isWarehouseManager: Boolean(userToUpdate.isWarehouseManager),
+    });
   } catch (error) {
     console.error('Update User Role Error:', error);
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
