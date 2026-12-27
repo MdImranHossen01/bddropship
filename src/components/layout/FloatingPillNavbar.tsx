@@ -273,125 +273,127 @@ export function FloatingPillNavbar({
               </span>
             </label>
 
-            {/* Role-Based Profile Avatar Dropdown (matches Janopriyo) or Login Button */}
+            {/* Role-Based Profile Avatar Dropdown (desktop only — mobile uses bottom navbar) or Login Button */}
             {status === 'authenticated' && session?.user ? (
-              <DropdownMenu>
-                <div className="relative group/avatar">
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label="Account menu"
-                      className="flex items-center p-0.5 rounded-full transition-all cursor-pointer outline-none hover:scale-105"
-                    >
-                      <div className="h-8 w-8 rounded-full border-2 border-primary/30 overflow-hidden group-hover/avatar:border-primary transition-all">
-                        <UserAvatar
-                          src={profile?.image || session.user?.image}
-                          name={session.user?.name}
-                          size={32}
-                        />
-                      </div>
-                    </button>
-                  </DropdownMenuTrigger>
-                  {/* Hover Name Tooltip */}
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1 bg-foreground text-background text-[11px] font-semibold rounded-md whitespace-nowrap opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-200 pointer-events-none z-50 shadow-md">
-                    {session.user?.name}
-                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-foreground rotate-45" />
+              <div className="hidden md:block">
+                <DropdownMenu>
+                  <div className="relative group/avatar">
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Account menu"
+                        className="flex items-center p-0.5 rounded-full transition-all cursor-pointer outline-none hover:scale-105"
+                      >
+                        <div className="h-8 w-8 rounded-full border-2 border-primary/30 overflow-hidden group-hover/avatar:border-primary transition-all">
+                          <UserAvatar
+                            src={profile?.image || session.user?.image}
+                            name={session.user?.name}
+                            size={32}
+                          />
+                        </div>
+                      </button>
+                    </DropdownMenuTrigger>
+                    {/* Hover Name Tooltip */}
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1 bg-foreground text-background text-[11px] font-semibold rounded-md whitespace-nowrap opacity-0 group-hover/avatar:opacity-100 transition-opacity duration-200 pointer-events-none z-50 shadow-md">
+                      {session.user?.name}
+                      <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-foreground rotate-45" />
+                    </div>
                   </div>
-                </div>
-                <DropdownMenuContent align="end" className="w-64 mt-2 p-2">
-                  <ImpersonationDropdownCard />
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel className="font-serif">
-                      <div className="flex flex-col">
-                        <span>{session.user?.name}</span>
-                        <span className="text-xs font-normal text-muted-foreground truncate">
-                          {session.user?.email}
-                        </span>
-                        {profile && (
-                          <div className="mt-1.5 flex items-center gap-1.5 bg-primary/10 px-2 py-0.5 rounded-full w-fit border border-primary/20">
-                            <Package className="h-3 w-3 text-primary" />
-                            <span className="text-[10px] font-bold text-primary">
-                              ৳{profile.walletBalance || 0} Tokens
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
+                  <DropdownMenuContent align="end" className="w-64 mt-2 p-2">
+                    <ImpersonationDropdownCard />
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="font-serif">
+                        <div className="flex flex-col">
+                          <span>{session.user?.name}</span>
+                          <span className="text-xs font-normal text-muted-foreground truncate">
+                            {session.user?.email}
+                          </span>
+                          {profile && (
+                            <div className="mt-1.5 flex items-center gap-1.5 bg-primary/10 px-2 py-0.5 rounded-full w-fit border border-primary/20">
+                              <Package className="h-3 w-3 text-primary" />
+                              <span className="text-[10px] font-bold text-primary">
+                                ৳{profile.walletBalance || 0} Tokens
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
 
-                    {/* Role-Based Navigation */}
-                    {userRole === 'super_admin' ? (
-                      <>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/admin/dashboard" className="cursor-pointer">
-                            <LayoutDashboard className="mr-2 h-4 w-4" /> Admin Dashboard
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/admin/system-design" className="cursor-pointer">
-                            <Settings className="mr-2 h-4 w-4" /> Infrastructure &amp; Marketing
-                          </Link>
-                        </DropdownMenuItem>
-                      </>
-                    ) : ['admin', 'manager', 'store_manager'].includes(userRole) ? (
-                      <>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/admin/dashboard" className="cursor-pointer">
-                            <LayoutDashboard className="mr-2 h-4 w-4" /> Admin Dashboard
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/admin/orders" className="cursor-pointer">
-                            <Truck className="mr-2 h-4 w-4" /> Manage Orders
-                          </Link>
-                        </DropdownMenuItem>
-                      </>
-                    ) : userRole === 'reseller' ? (
-                      <>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/reseller-dashboard" className="cursor-pointer">
-                            <LayoutDashboard className="mr-2 h-4 w-4" /> Reseller Dashboard
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/reseller/products" className="cursor-pointer">
-                            <Store className="mr-2 h-4 w-4" /> My Products
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/reseller/orders" className="cursor-pointer">
-                            <Truck className="mr-2 h-4 w-4" /> Store Orders
-                          </Link>
-                        </DropdownMenuItem>
-                      </>
-                    ) : (
-                      <>
-                        <DropdownMenuItem asChild>
-                          <Link prefetch={false} href="/dashboard" className="cursor-pointer">
-                            <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link href="/track-order" className="cursor-pointer">
-                            <Truck className="mr-2 h-4 w-4" /> Track Order
-                          </Link>
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => handleSignOut()}
-                    className="text-destructive cursor-pointer"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" /> Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      {/* Role-Based Navigation */}
+                      {userRole === 'super_admin' ? (
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/admin/dashboard" className="cursor-pointer">
+                              <LayoutDashboard className="mr-2 h-4 w-4" /> Admin Dashboard
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/admin/system-design" className="cursor-pointer">
+                              <Settings className="mr-2 h-4 w-4" /> Infrastructure &amp; Marketing
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      ) : ['admin', 'manager', 'store_manager'].includes(userRole) ? (
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/admin/dashboard" className="cursor-pointer">
+                              <LayoutDashboard className="mr-2 h-4 w-4" /> Admin Dashboard
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/admin/orders" className="cursor-pointer">
+                              <Truck className="mr-2 h-4 w-4" /> Manage Orders
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      ) : userRole === 'reseller' ? (
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/reseller-dashboard" className="cursor-pointer">
+                              <LayoutDashboard className="mr-2 h-4 w-4" /> Reseller Dashboard
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/reseller/products" className="cursor-pointer">
+                              <Store className="mr-2 h-4 w-4" /> My Products
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/reseller/orders" className="cursor-pointer">
+                              <Truck className="mr-2 h-4 w-4" /> Store Orders
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      ) : (
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link prefetch={false} href="/dashboard" className="cursor-pointer">
+                              <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href="/track-order" className="cursor-pointer">
+                              <Truck className="mr-2 h-4 w-4" /> Track Order
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => handleSignOut()}
+                      className="text-destructive cursor-pointer"
+                    >
+                      <LogOut className="mr-2 h-4 w-4" /> Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             ) : (
               <Link
                 href="/login"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-primary-foreground font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-primary-foreground font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
               >
                 <User className="h-3.5 w-3.5" />
                 <span>Login</span>

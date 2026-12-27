@@ -56,6 +56,7 @@ export function DropshippingOrderFlowSection() {
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const sliderCardRef = useRef<HTMLDivElement | null>(null);
   const lastWheelAtRef = useRef<number>(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleNext = useCallback(() => {
     setActive((prev) => (prev + 1) % ORDER_FLOW_SLIDES.length);
@@ -94,6 +95,32 @@ export function DropshippingOrderFlowSection() {
     return () => clearInterval(timer);
   }, [isPaused, handleNext]);
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    setIsPaused(true);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    setIsPaused(false);
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    // Trigger slide only on clear horizontal swipe (> 40px and more horizontal than vertical)
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+  };
+
   const current = ORDER_FLOW_SLIDES[active];
 
   return (
@@ -117,7 +144,9 @@ export function DropshippingOrderFlowSection() {
           ref={sliderCardRef}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative w-full max-w-[800px] mx-auto bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground border border-primary-foreground/15 rounded-[25px] shadow-[0_18px_60px_-12px_rgba(0,0,0,0.28)] p-6 md:p-[25px] md:h-[380px] flex items-center transition-all duration-300"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative w-full max-w-[800px] mx-auto bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground border border-primary-foreground/15 rounded-[25px] shadow-[0_18px_60px_-12px_rgba(0,0,0,0.28)] p-6 md:p-[25px] md:h-[380px] flex items-center transition-all duration-300 touch-pan-y select-none"
         >
           <div className="w-full flex flex-col md:flex-row items-center">
             {/* Floating Left Offset Image Box (.blog-slider__img) — stacked crossfade so there is never a blank flash */}
