@@ -34,7 +34,11 @@ export function ScrollToTop() {
     });
   };
 
-  const isAiBotActive = Boolean(geminiApiKey?.trim() || openRouterApiKey?.trim());
+  const isAiBotActive = Boolean(
+    settings?.aiConfig?.enabled ||
+    geminiApiKey?.trim() ||
+    openRouterApiKey?.trim()
+  );
   const isLiveChatActive = Boolean(
     settings?.messagingConfig?.enabled && settings?.messagingConfig?.websiteLiveChat
   );
@@ -43,7 +47,9 @@ export function ScrollToTop() {
     <div className="fixed bottom-24 right-3 z-50 md:bottom-6 md:right-4 flex flex-col gap-1 items-center">
       <AnimatePresence mode="wait">
         {isAiBotActive && (
-          <AIChatbot key="ai-chatbot-floating" />
+          <div key="ai-chatbot-floating" className={isLiveChatActive ? "mb-12" : ""}>
+            <AIChatbot />
+          </div>
         )}
       </AnimatePresence>
 
