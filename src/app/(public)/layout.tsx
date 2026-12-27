@@ -4,7 +4,6 @@ import { getCachedSettings, getCachedCategories } from '@/lib/data-fetching';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { MobileBottomNavbar } from '@/components/layout/MobileBottomNavbar';
 import { FloatingActions } from '@/components/layout/FloatingActions';
-import { StorefrontLiveChatWidget } from '@/components/chat/StorefrontLiveChatWidget';
 import SubscriptionBlocker from '../components/SubscriptionBlocker';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -50,16 +49,6 @@ export default async function PublicLayout({ children }: { children: React.React
         <Footer style={ui.footer} />
       </div>
       <ScrollToTop />
-      {settings?.messagingConfig?.enabled && settings?.messagingConfig?.websiteLiveChat && (
-        <StorefrontLiveChatWidget
-          brandName={storeName}
-          welcomeMessage={settings?.messagingConfig?.welcomeMessage}
-          pusherKey={settings?.messagingConfig?.pusherKey}
-          pusherCluster={settings?.messagingConfig?.pusherCluster}
-          supportOnline={settings?.messagingConfig?.supportOnline}
-          side="right"
-        />
-      )}
       <MobileBottomNavbar />
       <FloatingActions />
     </>
