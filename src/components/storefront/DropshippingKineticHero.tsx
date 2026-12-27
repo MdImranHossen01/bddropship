@@ -154,7 +154,6 @@ export function DropshippingKineticHero({
   totalProductCount?: number;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [navScrolled, setNavScrolled] = useState(false);
   const [titleIndex, setTitleIndex] = useState(0);
 
   useEffect(() => {
@@ -177,12 +176,6 @@ export function DropshippingKineticHero({
   });
 
   useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
@@ -197,7 +190,6 @@ export function DropshippingKineticHero({
       const bigWrap = root.querySelector<HTMLElement>('.big-results-wrap');
 
       // 1. INITIAL STATES + APPLY DATA-ROT
-      gsap.set('.kinetic-nav', { opacity: 0, y: -20 });
       gsap.set('.big-results .letter', { y: 80, opacity: 0 });
       gsap.set('.kinetic-subline', { opacity: 0, y: 20 });
       gsap.set('.t-card', { opacity: 0 });
@@ -211,7 +203,6 @@ export function DropshippingKineticHero({
       // 2. INTRO TIMELINE (Exact GSAP timing from reference)
       const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
       intro
-        .to('.kinetic-nav', { opacity: 1, y: 0, duration: 0.8 }, 0.1)
         .to(
           '.big-results .letter',
           { y: 0, opacity: 1, duration: 0.9, stagger: 0.05, ease: 'back.out(1.6)' },
@@ -417,64 +408,6 @@ export function DropshippingKineticHero({
 
   return (
     <div ref={rootRef} className="w-full overflow-x-clip">
-      {/* ============ NAV (.nav) ============ */}
-      <nav
-        className={`kinetic-nav fixed top-0 left-0 right-0 z-50 px-5 sm:px-10 md:px-12 py-4 md:py-6 flex items-center justify-between transition-colors duration-300 ${
-          navScrolled
-            ? 'bg-background/85 backdrop-blur-md border-b border-border/60 shadow-xs !py-3.5'
-            : 'bg-transparent'
-        }`}
-      >
-        <Link
-          href="/"
-          className="group flex items-center gap-2.5 font-extrabold tracking-tight text-base sm:text-lg text-foreground"
-        >
-          <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary/45 animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite]" />
-            <span className="relative inline-flex h-5 w-5 rounded-full bg-gradient-to-tr from-primary via-primary/85 to-primary/40 shadow-[0_4px_12px_-2px_var(--primary)] animate-[spin_5s_linear_infinite] transition-transform duration-300 group-hover:scale-110">
-              <span className="absolute top-0.5 left-1 h-1.5 w-1.5 rounded-full bg-primary-foreground/75 blur-[0.5px]" />
-            </span>
-          </span>
-          <span className="uppercase">{brandName}</span>
-        </Link>
-
-        <ul className="hidden md:flex items-center gap-7 text-sm font-medium text-muted-foreground">
-          {[
-            { label: 'Products', href: '/shop' },
-            { label: 'Categories', href: '#categories-grid' },
-            { label: 'How It Works', href: '#order-flow' },
-            { label: 'Packages', href: '#packages' },
-            { label: 'FAQ', href: '#faq' },
-            { label: 'Contact', href: '/contact' },
-          ].map((link) => (
-            <li key={link.label}>
-              <Link
-                href={link.href}
-                className="relative py-1 hover:text-foreground transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[1.5px] after:bg-foreground after:rounded-full after:transition-all after:duration-300 hover:after:w-full"
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="hidden sm:inline-block text-xs sm:text-sm font-semibold text-foreground/80 hover:text-foreground transition-colors"
-          >
-            Login
-          </Link>
-          <a
-            href="#packages"
-            className="inline-flex items-center gap-2 bg-foreground text-background px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-[13px] font-bold shadow-[0_12px_20px_-8px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 transition-transform"
-          >
-            <span>Become a Reseller</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      </nav>
-
       {/* ============ SECTION 1: HERO (.hero) ============ */}
       <section className="kinetic-hero relative min-h-[82vh] md:min-h-[92vh] pt-24 md:pt-28 pb-6 md:pb-8 px-4 flex flex-col items-center justify-center z-[5]">
         <h1 className="small-team relative z-[4] text-center font-extrabold tracking-tight text-foreground leading-[1.12] text-[clamp(34px,6.2vw,88px)] min-h-[1.2em] flex items-center justify-center overflow-hidden">

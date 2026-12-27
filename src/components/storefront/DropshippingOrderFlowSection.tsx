@@ -117,7 +117,7 @@ export function DropshippingOrderFlowSection() {
           ref={sliderCardRef}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative w-full max-w-[800px] mx-auto bg-card border border-border/70 rounded-[25px] shadow-[0_14px_80px_rgba(34,35,58,0.16)] p-6 md:p-[25px] md:h-[380px] flex items-center transition-all duration-300"
+          className="relative w-full max-w-[800px] mx-auto bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground border border-primary-foreground/15 rounded-[25px] shadow-[0_18px_60px_-12px_rgba(0,0,0,0.28)] p-6 md:p-[25px] md:h-[380px] flex items-center transition-all duration-300"
         >
           <div className="w-full flex flex-col md:flex-row items-center">
             {/* Floating Left Offset Image Box (.blog-slider__img) — stacked crossfade so there is never a blank flash */}
@@ -159,8 +159,8 @@ export function DropshippingOrderFlowSection() {
                     aria-label={slide.title}
                     className={`h-[11px] rounded-[10px] transition-all duration-300 cursor-pointer ${
                       isActive
-                        ? 'w-[30px] bg-primary opacity-100 shadow-sm'
-                        : 'w-[11px] bg-foreground/20 hover:bg-foreground/40'
+                        ? 'w-[30px] bg-primary-foreground opacity-100 shadow-sm'
+                        : 'w-[11px] bg-primary-foreground/30 hover:bg-primary-foreground/55'
                     }`}
                   />
                 );
@@ -187,7 +187,7 @@ export function DropshippingOrderFlowSection() {
                       visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
                       exit: { opacity: 0, y: -10, transition: { duration: 0.15 } },
                     }}
-                    className="block text-xs sm:text-sm font-semibold text-primary mb-2.5"
+                    className="block text-xs sm:text-sm font-semibold text-primary-foreground/80 mb-2.5"
                   >
                     {current.code}
                   </motion.span>
@@ -198,7 +198,7 @@ export function DropshippingOrderFlowSection() {
                       visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
                       exit: { opacity: 0, y: -10, transition: { duration: 0.15 } },
                     }}
-                    className="text-2xl sm:text-[26px] font-bold text-foreground mb-4 leading-snug"
+                    className="text-2xl sm:text-[26px] font-bold text-primary-foreground mb-4 leading-snug"
                   >
                     {current.title}
                   </motion.h3>
@@ -209,7 +209,7 @@ export function DropshippingOrderFlowSection() {
                       visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
                       exit: { opacity: 0, y: -10, transition: { duration: 0.15 } },
                     }}
-                    className="text-sm sm:text-[15px] text-muted-foreground mb-7 leading-relaxed"
+                    className="text-sm sm:text-[15px] text-primary-foreground/85 mb-7 leading-relaxed"
                   >
                     {current.text}
                   </motion.p>
@@ -224,7 +224,7 @@ export function DropshippingOrderFlowSection() {
                     {current.buttonHref ? (
                       <Link
                         href={current.buttonHref}
-                        className="inline-flex items-center justify-center w-full sm:w-auto px-9 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold text-sm tracking-wide shadow-[0_10px_30px_rgba(0,0,0,0.18)] hover:opacity-90 transition-opacity"
+                        className="inline-flex items-center justify-center w-full sm:w-auto px-9 py-3.5 rounded-full bg-primary-foreground text-primary font-bold text-sm tracking-wide shadow-[0_10px_30px_rgba(0,0,0,0.22)] hover:opacity-90 transition-opacity"
                       >
                         {current.buttonLabel}
                       </Link>
@@ -232,7 +232,7 @@ export function DropshippingOrderFlowSection() {
                       <button
                         type="button"
                         onClick={handleNext}
-                        className="inline-flex items-center justify-center w-full sm:w-auto px-9 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold text-sm tracking-wide shadow-[0_10px_30px_rgba(0,0,0,0.18)] hover:opacity-90 transition-opacity cursor-pointer"
+                        className="inline-flex items-center justify-center w-full sm:w-auto px-9 py-3.5 rounded-full bg-primary-foreground text-primary font-bold text-sm tracking-wide shadow-[0_10px_30px_rgba(0,0,0,0.22)] hover:opacity-90 transition-opacity cursor-pointer"
                       >
                         {current.buttonLabel}
                       </button>
@@ -255,8 +255,8 @@ export function DropshippingOrderFlowSection() {
                   aria-label={slide.title}
                   className={`w-[11px] rounded-[10px] transition-all duration-300 cursor-pointer ${
                     isActive
-                      ? 'h-[30px] bg-primary opacity-100 shadow-sm'
-                      : 'h-[11px] bg-foreground/20 hover:bg-foreground/40'
+                      ? 'h-[30px] bg-primary-foreground opacity-100 shadow-sm'
+                      : 'h-[11px] bg-primary-foreground/30 hover:bg-primary-foreground/55'
                   }`}
                 />
               );

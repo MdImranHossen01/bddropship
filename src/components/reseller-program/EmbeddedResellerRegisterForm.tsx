@@ -30,6 +30,8 @@ import {
   Copy,
   Star,
   Landmark,
+  Download,
+  QrCode,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
@@ -292,6 +294,26 @@ export function EmbeddedResellerRegisterForm({
     const val = e.target.value;
     form.setValue('thana', val, { shouldValidate: true });
     if (val) form.clearErrors('thana');
+  };
+
+  const handleDownloadQr = async (qrUrl: string, filename = 'bangla-qr.png') => {
+    if (!qrUrl) return;
+    try {
+      const response = await fetch(qrUrl);
+      if (!response.ok) throw new Error('Fetch failed');
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+      toast.success('QR কোড ডাউনলোড হয়েছে!');
+    } catch {
+      window.open(qrUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   // Determine available manual payment methods from settings (fallback to all 4 if none active yet)
@@ -1233,14 +1255,35 @@ export function EmbeddedResellerRegisterForm({
                       </div>
 
                       <div className="relative p-2.5 bg-white rounded-2xl shadow-lg border-2 border-rose-200">
-                        <Image
-                          src={selectedMethod.qrCode || '/assets/placeholder-qr.png'}
-                          alt="Bangla QR"
-                          width={180}
-                          height={180}
-                          className="h-44 w-44 object-contain rounded-lg"
-                        />
+                        {selectedMethod.qrCode ? (
+                          <Image
+                            src={selectedMethod.qrCode}
+                            alt="Bangla QR"
+                            width={180}
+                            height={180}
+                            unoptimized
+                            className="h-44 w-44 object-contain rounded-lg"
+                          />
+                        ) : (
+                          <div className="h-44 w-44 rounded-lg bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-400 px-3">
+                            <QrCode className="h-12 w-12 text-slate-300" />
+                            <span className="text-[11px] font-semibold text-slate-500 leading-tight">
+                              Bangla QR এখনো সেট করা হয়নি
+                            </span>
+                          </div>
+                        )}
                       </div>
+
+                      {selectedMethod.qrCode && (
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadQr(selectedMethod.qrCode, 'bddropship-bangla-qr.png')}
+                          className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline transition-colors cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>Download QR</span>
+                        </button>
+                      )}
 
                       <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 max-w-xs">
                         {['bKash', 'Nagad', 'Rocket', 'Citytouch', 'যেকোনো ব্যাংক'].map(

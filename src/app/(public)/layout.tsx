@@ -1,51 +1,50 @@
-import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Marquee } from '@/components/layout/Marquee';
-import { HideOnHomeRoute } from '@/components/layout/HideOnHomeRoute';
-import { getCachedSettings, getCachedCategories, getCachedBrands } from '@/lib/data-fetching';
+import { FloatingPillNavbar, type FloatingNavCategory } from '@/components/layout/FloatingPillNavbar';
+import { getCachedSettings, getCachedCategories } from '@/lib/data-fetching';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { MobileBottomNavbar } from '@/components/layout/MobileBottomNavbar';
+import { FloatingActions } from '@/components/layout/FloatingActions';
 import { StorefrontLiveChatWidget } from '@/components/chat/StorefrontLiveChatWidget';
 import SubscriptionBlocker from '../components/SubscriptionBlocker';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
 
   let settings = null;
-  let initialCategories: any[] = [];
-  let initialBrands: any[] = [];
+  let navCategories: FloatingNavCategory[] = [];
   try {
-    const [fetchedSettings, fetchedCats, fetchedBrands] = await Promise.all([
+    const [fetchedSettings, fetchedCats] = await Promise.all([
       getCachedSettings(),
       getCachedCategories(),
-      getCachedBrands(),
     ]);
     settings = fetchedSettings;
-    initialCategories = fetchedCats || [];
-    initialBrands = fetchedBrands || [];
+    navCategories = (Array.isArray(fetchedCats) ? fetchedCats : []).map((c: any) => ({
+      _id: String(c._id),
+      name: c.name || '',
+      slug: c.slug || '',
+      image: c.image || '',
+      parentId: c.parentCategory
+        ? typeof c.parentCategory === 'object'
+          ? String(c.parentCategory._id || '')
+          : String(c.parentCategory)
+        : null,
+    }));
   } catch (error) {
-    console.error('Failed to fetch settings/categories/brands:', error);
+    console.error('Failed to fetch settings/categories:', error);
   }
 
   const sub = settings?.saasSubscription;
   const isExpired = sub ? (sub.status !== 'Active' || (sub.expiryDate && new Date(sub.expiryDate).getTime() < Date.now())) : false;
-  const storeName = settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'Store';
+  const storeName = settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'BD Dropship';
 
-  const marqueeText = settings?.marqueeText !== undefined
-    ? settings.marqueeText
-    : `Welcome to ${settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'our store'}! Free shipping available.`;
   const ui = {
     layout: settings?.uiTemplates?.layout || 'v1',
-    navbar: settings?.uiTemplates?.navbar || 'v1',
     footer: settings?.uiTemplates?.footer || 'v1',
   };
 
   return (
     <>
       {isExpired && <SubscriptionBlocker brandName={storeName} />}
-      <HideOnHomeRoute>
-        <Marquee marqueeText={marqueeText} />
-        <Navbar style={ui.navbar} initialCategories={initialCategories} initialBrands={initialBrands} />
-      </HideOnHomeRoute>
+      <FloatingPillNavbar brandName={storeName} categories={navCategories} />
       <main className="flex-1">{children}</main>
       <div className="pb-16 md:pb-0">
         <Footer style={ui.footer} />
@@ -62,6 +61,7 @@ export default async function PublicLayout({ children }: { children: React.React
         />
       )}
       <MobileBottomNavbar />
+      <FloatingActions />
     </>
   );
 }
