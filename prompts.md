@@ -1,41 +1,36 @@
-# BD Dropship — AI Banner Prompts (`prompts.md`)
+# Order Flow Section — 4 Image Prompts (`1:1 Square`, `.webp`)
 
-> **Design Rules:** 100% full-bleed continuous edge-to-edge real-world editorial photography with natural shallow depth of field (bokeh). **No split-screen, no solid color side blocks, no flat panels.** Crisp readable headline, subtitle, and Call-to-Action (CTA) button floating cleanly over the softly blurred part of the live scene.
+> **Recommended Size / Format:** `1:1` square (`1024x1024`), convert/save as `.webp` inside `public/assets/images/order-flow/`  
+> **Consistent Visual Style:** Modern 3D isometric / editorial clay-glass illustration, soft studio lighting, rich royal indigo & violet accent palette with warm highlights, ultra-clean composition, **NO text or letters**.
 
 ---
 
-## Hero Banners (21:9 Full-Bleed Editorial)
+## Step 01 — পণ্য প্রচার করেন (`step-1-promote.webp`)
 
-### Hero Banner 1 — Launch Your Online Store / Dropshipping Ecosystem
-**Aspect Ratio:** `21:9`
 ```text
-Ultra-wide 21:9 full-bleed continuous edge-to-edge editorial lifestyle photograph inside a bright modern Bangladeshi e-commerce fulfillment studio. On the right side in crisp focus, neatly curated premium consumer products — smart watches, wireless headphones, stylish leather bags, and neatly packed minimalist shipping parcels — rest on a warm natural oak table with sunlit studio plants in the background. The left side of the live continuous room falls into soft natural creamy bokeh depth of field. Floating cleanly over the softly blurred left side: bold modern sans-serif headline "START SELLING WITH ZERO INVENTORY", crisp subtitle "Bangladesh's #1 Multi-Tenant Dropshipping & Wholesale Platform", and a sleek pill CTA button "EXPLORE CATALOG →". Zero split-screen, zero solid panels, cinematic natural daylight, 8k commercial photography.
-```
-
-### Hero Banner 2 — Trending Fashion & Lifestyle Wholesale
-**Aspect Ratio:** `21:9`
-```text
-Ultra-wide 21:9 full-bleed continuous edge-to-edge commercial fashion photography in a sunlit contemporary boutique showroom. On the right side in sharp focus, folded premium cotton polos, linen shirts, minimalist sneakers, and everyday lifestyle accessories are styled artfully on brushed stone pedestals. The left side of the continuous architectural space transitions smoothly into warm soft-focus bokeh. Floating cleanly over the softly blurred left area: bold headline "TRENDING COLLECTIONS READY TO SHIP", subtitle "Direct Warehouse Pricing • Fast Nationwide Delivery Across Bangladesh", and a crisp CTA button "SHOP NEW ARRIVALS →". No split-screen, no flat side blocks, editorial magazine lighting, 8k resolution.
-```
-
-### Hero Banner 3 — Flash Deals & High-Margin Best Sellers
-**Aspect Ratio:** `21:9`
-```text
-Ultra-wide 21:9 full-bleed continuous edge-to-edge luxury studio product photography on a rich warm-slate marble surface with dramatic golden-hour rim lighting. On the right side in razor-sharp focus, bestselling gadgets, modern home essentials, and travel backpacks are arranged dynamically with subtle studio reflections. The left side of the live dark-toned studio melts into rich atmospheric bokeh. Floating cleanly over the softly blurred left space: bold white headline "EXCLUSIVE FLASH DEALS", subtitle "Up to 35% Off Top-Selling Products for Shoppers & Resellers", and a vibrant CTA button "SHOP FLASH SALE →". No split-screen, no solid color overlays, photorealistic 8k commercial campaign.
+Modern 3D isometric e-commerce illustration of a young Bangladeshi online entrepreneur promoting trending lifestyle products on a sleek smartphone social media storefront, surrounded by floating 3D shopping bags, glossy product cards, a stylish megaphone, and glowing heart/like icons. Soft studio lighting, rich indigo and violet gradient background with warm amber highlights, polished clay-and-glass Pixar-like 3D render style, centered composition, ultra sharp, 1:1 square aspect ratio, strictly no text, no letters, no watermarks.
 ```
 
 ---
 
-## Promo Banners (16:10 Full-Bleed Editorial)
+## Step 02 — অর্ডার দেন (`step-2-order.webp`)
 
-### Promo Banner Left — Become a Reseller
-**Aspect Ratio:** `16:10`
 ```text
-Full-bleed 16:10 continuous edge-to-edge real-world editorial photograph of a young Bangladeshi entrepreneur smiling while managing an online store on a sleek laptop at a sunlit cafe-style desk, with neatly packaged delivery boxes softly visible nearby. The left side of the continuous live scene has soft natural depth-of-field bokeh. Floating cleanly over the blurred left area: bold headline "BECOME A RESELLER", subtitle "Launch your own branded storefront in minutes with zero stock risk", and a sleek CTA button "JOIN FREE →". No split-screen, no solid panels, authentic warm daylight photography, 8k.
+Modern 3D isometric e-commerce illustration of a sleek smartphone displaying a clean online checkout screen with a glowing emerald-green confirmation checkmark badge, floating 3D shopping cart, miniature gift box, and notification bell. Soft studio lighting, rich indigo and violet gradient background with subtle luminous reflections, polished clay-and-glass 3D render style, centered composition, ultra sharp, 1:1 square aspect ratio, strictly no text, no letters, no watermarks.
 ```
 
-### Promo Banner Right — Nationwide Express Delivery
-**Aspect Ratio:** `16:10`
+---
+
+## Step 03 — প্যাক করে পাঠায় (`step-3-fulfill.webp`)
+
 ```text
-Full-bleed 16:10 continuous edge-to-edge real-world commercial photograph of pristine eco-kraft e-commerce gift and parcel boxes stacked neatly on a modern light-wood counter beside a minimalist wireless barcode scanner and fresh greenery, bathed in crisp morning sunlight. The left side of the continuous workspace fades into soft natural bokeh. Floating cleanly over the blurred left space: bold headline "FAST NATIONWIDE DELIVERY", subtitle "Cash on Delivery & Real-Time Tracking in All 64 Districts", and a crisp CTA button "SHOP NOW →". No split-screen, no flat color blocks, 8k editorial photography.
+Modern 3D isometric e-commerce fulfillment and logistics illustration showing neatly taped premium cardboard shipping parcels with minimal barcode tags being loaded onto a sleek modern courier delivery van, with a glowing location pin floating above. Soft studio lighting, rich indigo and violet gradient background with warm kraft-brown and amber accents, polished clay-and-glass 3D render style, centered composition, ultra sharp, 1:1 square aspect ratio, strictly no text, no letters, no watermarks.
+```
+
+---
+
+## Step 04 — লাভ পান (`step-4-profit.webp`)
+
+```text
+Modern 3D isometric fintech illustration of a glowing digital mobile wallet on a sleek smartphone overflowing with shiny gold coins, floating banknotes, an upward glowing emerald profit growth chart arrow, and a verified payout transfer icon. Soft studio lighting, rich indigo and violet gradient background with warm golden highlights, polished clay-and-glass 3D render style, centered composition, ultra sharp, 1:1 square aspect ratio, strictly no text, no letters, no watermarks.
 ```

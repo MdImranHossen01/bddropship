@@ -1,4 +1,4 @@
-name: Deploy Fashionvaly Master to Vercel (Zero Build Cost)
+name: Deploy BD Dropship to Vercel (Zero Build Cost)
 
 on:
   workflow_dispatch:
@@ -6,12 +6,11 @@ on:
       target_client:
         description: 'কোন ক্লায়েন্ট ডিপ্লয় করতে চান? (all = সবাই)'
         required: true
-        default: 'all'
+        default: 'bddropship'
         type: choice
         options:
           - all
-          - fashionvaly
-          - maf-jiapixel
+          - bddropship
 
 jobs:
   prepare:
