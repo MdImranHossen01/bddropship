@@ -192,7 +192,7 @@ export function HeroSmartSearchBar() {
     <div ref={containerRef} className="relative w-full max-w-xl mx-auto z-[35]">
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 rounded-full bg-card/75 dark:bg-card/65 backdrop-blur-xl border border-primary/55 hover:border-primary/80 shadow-[0_12px_32px_-10px_rgba(0,0,0,0.2)] pl-4 pr-2 py-1.5 focus-within:border-primary focus-within:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.26)] transition-all duration-300"
+        className="flex items-center gap-2 rounded-full bg-primary/[0.10] dark:bg-primary/20 backdrop-blur-xl backdrop-saturate-150 border border-primary/40 hover:border-primary/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_12px_32px_-10px_color-mix(in_oklab,var(--primary)_28%,transparent)] pl-4 pr-2 py-1.5 focus-within:bg-primary/[0.14] focus-within:border-primary focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_38px_-10px_color-mix(in_oklab,var(--primary)_36%,transparent)] transition-all duration-300"
       >
         <Search className="h-4.5 w-4.5 text-primary/80 shrink-0" />
         <input
