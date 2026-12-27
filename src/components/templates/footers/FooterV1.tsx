@@ -153,12 +153,12 @@ export default function FooterV1() {
     : filteredFooterNav;
 
   return (
-    <footer className="border-t bg-background pt-6 md:pt-12 mt-4 md:mt-10">
+    <footer className="border-t border-background/10 dark:border-border bg-foreground text-background dark:bg-card dark:text-foreground pt-10 md:pt-14 mt-6 md:mt-12">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
           <div className="flex flex-col items-center text-center md:items-start md:text-left gap-4 lg:col-span-2">
-            <Logo textClassName="text-base md:text-2xl whitespace-nowrap" />
-            <p className="text-sm text-muted-foreground w-full md:w-4/5 leading-relaxed">
+            <Logo textClassName="text-base md:text-2xl whitespace-nowrap text-background dark:text-foreground" />
+            <p className="text-sm text-background/75 dark:text-muted-foreground w-full md:w-4/5 leading-relaxed">
               {settings?.siteDescription || 'Your premier destination for premium fashion, quality lifestyle products, and authentic shopping delivered right to your doorstep.'}
             </p>
 
@@ -167,7 +167,7 @@ export default function FooterV1() {
               <Button
                 onClick={handleInstallClick}
                 variant="outline"
-                className="mt-2 rounded-full border-border text-foreground hover:bg-primary hover:text-primary-foreground font-black text-[10px] tracking-widest gap-2 h-9 px-4 uppercase transition-all duration-300"
+                className="mt-2 rounded-full bg-transparent border-background/25 dark:border-border text-background dark:text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary font-black text-[10px] tracking-widest gap-2 h-9 px-4 uppercase transition-all duration-300"
               >
                 <Download className="h-3.5 w-3.5 animate-bounce" />
                 Download App
@@ -176,8 +176,8 @@ export default function FooterV1() {
           </div>
 
           <div className="flex flex-col items-center text-center md:items-start md:text-left md:pt-3">
-            <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-foreground">Quick Links</h2>
-            <ul className="grid gap-2 text-sm text-muted-foreground">
+            <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-background dark:text-foreground">Quick Links</h2>
+            <ul className="grid gap-2 text-sm text-background/75 dark:text-muted-foreground">
               {footerNav.map((link: any) => (
                 <li key={link.label}>
                   <Link href={link.href} className="hover:text-primary transition-colors">{link.label}</Link>
@@ -187,8 +187,8 @@ export default function FooterV1() {
           </div>
 
           <div className="flex flex-col items-center text-center md:items-start md:text-left md:pt-3">
-            <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-foreground">Information</h2>
-            <ul className="grid gap-2 text-sm text-muted-foreground">
+            <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-background dark:text-foreground">Information</h2>
+            <ul className="grid gap-2 text-sm text-background/75 dark:text-muted-foreground">
               {!isResellerStore && (
                 <li>
                   <Link href="/faq" className="hover:text-primary transition-colors">FAQs</Link>
@@ -207,8 +207,8 @@ export default function FooterV1() {
           </div>
 
           <div className="flex flex-col items-center text-center md:items-start md:text-left md:pt-3">
-            <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-foreground">Contact</h2>
-            <ul className="grid gap-3 text-sm text-muted-foreground">
+            <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-background dark:text-foreground">Contact</h2>
+            <ul className="grid gap-3 text-sm text-background/75 dark:text-muted-foreground">
               <li className="flex items-start justify-center md:justify-start gap-3">
                 <MapPin size={16} className="text-primary mt-0.5 shrink-0" />
                 <span>{settings?.contact?.address || ''}</span>
@@ -249,7 +249,7 @@ export default function FooterV1() {
                       href={safeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-primary transition-all hover:scale-110"
+                      className="text-background/70 dark:text-muted-foreground hover:text-primary transition-all hover:scale-110"
                       aria-label={socialLabels[platform] || platform}
                     >
                       <Icon size={20} strokeWidth={2} />
@@ -261,13 +261,13 @@ export default function FooterV1() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between border-t py-6 sm:flex-row text-sm text-muted-foreground gap-4">
+        <div className="mt-12 flex flex-col items-center justify-between border-t border-background/15 dark:border-border py-6 sm:flex-row text-sm text-background/70 dark:text-muted-foreground gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <p>© {new Date().getFullYear()} {settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'Store'}. All rights reserved.</p>
           </div>
 
           <div className="flex items-center gap-6">
-            <DeveloperLogo />
+            <DeveloperLogo className="text-background dark:text-foreground" />
           </div>
         </div>
       </div>

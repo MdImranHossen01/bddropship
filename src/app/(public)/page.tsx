@@ -5,16 +5,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
 
-import { HeroSlider } from '@/components/storefront/HeroSlider';
-import { FreeDeliveryBanner } from '@/components/storefront/FreeDeliveryBanner';
-import { ResellerCTA } from '@/components/storefront/ResellerCTA';
+import { DropshippingKineticHero, type HeroCardItem } from '@/components/storefront/DropshippingKineticHero';
+import { DropshippingOrderFlowSection } from '@/components/storefront/DropshippingOrderFlowSection';
+import { DropshippingCompareSection } from '@/components/storefront/DropshippingCompareSection';
+import { DropshippingPricingSection } from '@/components/storefront/DropshippingPricingSection';
+import { DropshippingStepsSection } from '@/components/storefront/DropshippingStepsSection';
+import { DropshippingTestimonialsSection } from '@/components/storefront/DropshippingTestimonialsSection';
+import { DropshippingFaqSection } from '@/components/storefront/DropshippingFaqSection';
 import {
-  StreamedCategoryShowcase,
-  StreamedFeaturedProducts,
-  StreamedFlashSale,
-  StreamedComboOffer,
   StreamedTrending,
-  StreamedRootCategorySections,
   StreamedBlogRecent,
   StreamedNewArrivals,
   StreamedNewsletter,
@@ -24,10 +23,7 @@ import {
   getCachedBanners,
   getCachedSettings,
   getCachedCategories,
-  getCachedResellerProgram,
-  getCachedCombos,
 } from '@/lib/data-fetching';
-import { ComboCarouselSection } from '@/components/storefront/ComboCarouselSection';
 import { generateOrganizationSchema } from '@/lib/seo';
 
 const sanitizeForScript = (json: any) => {
@@ -84,13 +80,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   // Only fetch above-the-fold critical data upfront.
   // All other sections stream in independently via Suspense.
-  const [banners, settings, categories, resellerProgramData, combos] = await Promise.all([
-    getCachedBanners(),
+  const [settings, categories] = await Promise.all([
     getCachedSettings(),
     getCachedCategories(),
-    getCachedResellerProgram(),
-    getCachedCombos(12),
   ]);
+
+  const heroCategoryCards: HeroCardItem[] = (Array.isArray(categories) ? categories : [])
+    .filter((c: any) => !c.parentCategory && c.isActive !== false && c.image)
+    .slice(0, 8)
+    .map((c: any) => ({
+      _id: String(c._id),
+      name: c.name || '',
+      slug: c.slug || '',
+      image: c.image,
+      href: `/shop?category=${encodeURIComponent(c.slug || c.name)}`,
+    }));
 
   const ui = {
     hero: settings?.uiTemplates?.hero || 'v1',
@@ -112,8 +116,11 @@ export default async function Home() {
         />
       )}
 
-      {/* 0. Free Delivery Announcement Bar */}
-      <FreeDeliveryBanner settings={settings} />
+      {/* Mother Shop Home Page — Kinetic Hero (Nav + Hero + Main Category Grid + Stats) */}
+      <DropshippingKineticHero
+        items={heroCategoryCards}
+        brandName={settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'BD DROPSHIP'}
+      />
 
       {isLayoutV3 ? (
         <>
@@ -153,83 +160,75 @@ export default async function Home() {
 
             {/* Right Content Area — streamed sections */}
             <div className="flex-1 min-w-0 flex flex-col gap-6">
-              {/* 1. Hero (above-fold, instant) */}
-              <HeroSlider banners={banners} style={ui.hero} layout={ui.layout} />
-
-              {/* 2. Categories Showcase */}
-              <StreamedCategoryShowcase style={ui.categories} />
-
-              {combos && combos.length > 0 && (
-                <ComboCarouselSection combos={combos} />
-              )}
-
-              {/* 3. New Arrivals */}
+              {/* New Arrivals */}
               <StreamedNewArrivals cardStyle={ui.productCard} layout={ui.layout} />
 
-              {/* 4. Featured Products */}
-              <StreamedFeaturedProducts cardStyle={ui.productCard} layout={ui.layout} />
-
-              {/* 5. Flash Sale */}
-              <StreamedFlashSale cardStyle={ui.productCard} layout={ui.layout} />
-
-              {/* 6. Combo Offer Banner */}
-              <StreamedComboOffer settings={settings} layout={ui.layout} />
-
-              {/* 7. Trending Products */}
+              {/* Trending Products */}
               <StreamedTrending cardStyle={ui.productCard} layout={ui.layout} />
 
-              {/* 8. Root Category Sections (Women, Men, Kids, etc.) */}
-              <StreamedRootCategorySections cardStyle={ui.productCard} layout={ui.layout} />
-
-              {/* 9. Recent Blogs */}
+              {/* Recent Blogs */}
               <StreamedBlogRecent />
-
-              {/* 10. Newsletter */}
-              <StreamedNewsletter layout={ui.layout} />
             </div>
           </div>
 
-          {/* Reseller CTA */}
-          <ResellerCTA initialHero={resellerProgramData?.hero} />
+          {/* Dropshipping Order Flow Section */}
+          <DropshippingOrderFlowSection />
+
+          {/* Dropshipping Compare Section */}
+          <DropshippingCompareSection />
+
+          {/* Dropshipping Starting Steps Section */}
+          <DropshippingStepsSection />
+
+          {/* Dropshipping Pricing Section */}
+          <DropshippingPricingSection />
+
+          {/* Dropshipping Testimonials Section */}
+          <DropshippingTestimonialsSection />
+
+          {/* Dropshipping FAQ Section */}
+          <DropshippingFaqSection
+            phone={settings?.contact?.phone || settings?.phone}
+            whatsapp={settings?.contact?.whatsapp || settings?.whatsapp}
+          />
+
+          {/* Newsletter (Right above Footer) */}
+          <StreamedNewsletter layout={ui.layout} />
         </>
       ) : (
         <>
-          {/* 1. Hero (above-fold, instant) */}
-          <HeroSlider banners={banners} style={ui.hero} layout={ui.layout} />
-
-          {/* 2. Categories Showcase */}
-          <StreamedCategoryShowcase style={ui.categories} />
-
-              {combos && combos.length > 0 && (
-                <ComboCarouselSection combos={combos} />
-              )}
-
-          {/* 3. New Arrivals */}
+          {/* New Arrivals */}
           <StreamedNewArrivals cardStyle={ui.productCard} layout={ui.layout} />
 
-          {/* 4. Featured Products */}
-          <StreamedFeaturedProducts cardStyle={ui.productCard} layout={ui.layout} />
-
-          {/* 5. Flash Sale */}
-          <StreamedFlashSale cardStyle={ui.productCard} layout={ui.layout} />
-
-          {/* 6. Combo Offer Banner */}
-          <StreamedComboOffer settings={settings} layout={ui.layout} />
-
-          {/* 7. Trending Products */}
+          {/* Trending Products */}
           <StreamedTrending cardStyle={ui.productCard} layout={ui.layout} />
 
-          {/* 8. Root Category Sections (Women, Men, Kids, etc.) */}
-          <StreamedRootCategorySections cardStyle={ui.productCard} layout={ui.layout} />
-
-          {/* 9. Recent Blogs */}
+          {/* Recent Blogs */}
           <StreamedBlogRecent />
 
-          {/* 10. Newsletter */}
-          <StreamedNewsletter layout={ui.layout} />
+          {/* Dropshipping Order Flow Section */}
+          <DropshippingOrderFlowSection />
 
-          {/* Reseller CTA */}
-          <ResellerCTA initialHero={resellerProgramData?.hero} />
+          {/* Dropshipping Compare Section */}
+          <DropshippingCompareSection />
+
+          {/* Dropshipping Starting Steps Section */}
+          <DropshippingStepsSection />
+
+          {/* Dropshipping Pricing Section */}
+          <DropshippingPricingSection />
+
+          {/* Dropshipping Testimonials Section */}
+          <DropshippingTestimonialsSection />
+
+          {/* Dropshipping FAQ Section */}
+          <DropshippingFaqSection
+            phone={settings?.contact?.phone || settings?.phone}
+            whatsapp={settings?.contact?.whatsapp || settings?.whatsapp}
+          />
+
+          {/* Newsletter (Right above Footer) */}
+          <StreamedNewsletter layout={ui.layout} />
         </>
       )}
     </div>

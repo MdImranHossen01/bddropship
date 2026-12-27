@@ -39,14 +39,14 @@ import { fbEvent } from '@/lib/fpixel';
 import { ttEvent } from '@/lib/tiktok';
 import { normalizePhoneNumber } from '@/lib/utils';
 
-// Standard 3 duration packages for Janopriyo Reseller Program
+// Standard 3 duration packages for BD Dropship Reseller Program
 const JANOPRIYO_PACKAGES = [
   {
     id: '1-month',
     name: '১ মাস (1 Month)',
     durationLabel: '১ মাস মেয়াদ',
-    regularPrice: 500,
-    offerPrice: 500,
+    regularPrice: 1500,
+    offerPrice: 1500,
     discountBadge: '',
     perMonthText: 'নিয়মিত মাসিক প্ল্যান (কোনো ডিসকাউন্ট নেই)',
     planTag: 'মাসিক প্ল্যান',
@@ -56,10 +56,10 @@ const JANOPRIYO_PACKAGES = [
     id: '6-months',
     name: '৬ মাস (6 Months)',
     durationLabel: '৬ মাস মেয়াদ',
-    regularPrice: 3000,
-    offerPrice: 2000,
-    discountBadge: '৩৩% ছাড় (৳১,০০০ সাশ্রয়)',
-    perMonthText: 'প্রতি মাসে মাত্র ৳৩৩৩',
+    regularPrice: 9000,
+    offerPrice: 5000,
+    discountBadge: '৪৪% ছাড় (৳৪,০০০ সাশ্রয়)',
+    perMonthText: 'প্রতি মাসে মাত্র ৳৮৩৩',
     planTag: 'ষাণ্মাসিক প্ল্যান',
     bestValue: false,
   },
@@ -67,10 +67,10 @@ const JANOPRIYO_PACKAGES = [
     id: '1-year',
     name: '১ বছর (1 Year)',
     durationLabel: '১ বছর মেয়াদ',
-    regularPrice: 6000,
-    offerPrice: 3000,
-    discountBadge: '৫০% ছাড় (৳৩,০০০ সাশ্রয়)',
-    perMonthText: 'প্রতি মাসে মাত্র ৳২৫০',
+    regularPrice: 18000,
+    offerPrice: 8000,
+    discountBadge: '৫৬% ছাড় (৳১০,০০০ সাশ্রয়)',
+    perMonthText: 'প্রতি মাসে মাত্র ৳৬৬৭',
     planTag: 'বাৎসরিক প্ল্যান',
     bestValue: true,
   },
@@ -140,7 +140,7 @@ export function EmbeddedResellerRegisterForm({
   const activePackage =
     JANOPRIYO_PACKAGES.find((p) => p.id === activePlanId) || JANOPRIYO_PACKAGES[2];
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'janopriyo.com';
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'bddropship.com';
 
   const schema = createSchema(isLoggedIn);
   const form = useForm<FormValues>({
@@ -221,7 +221,7 @@ export function EmbeddedResellerRegisterForm({
 
     const viewContentPayload = {
       content_ids: JANOPRIYO_PACKAGES.map((p) => p.id),
-      content_name: 'Janopriyo Reseller Subscription Program',
+      content_name: 'BD Dropship Reseller Subscription Program',
       content_category: 'Reseller Subscription',
       content_type: 'product_group',
       value: activePackage.offerPrice,
@@ -575,7 +575,7 @@ export function EmbeddedResellerRegisterForm({
                 {/* Top Best Value Ribbon */}
                 {pkg.bestValue ? (
                   <div className="inline-flex items-center gap-1 bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full w-fit mb-2">
-                    <Sparkles className="h-3 w-3" /> সেরা ভ্যালু (৫০% ছাড়)
+                    <Sparkles className="h-3 w-3" /> সেরা ভ্যালু (৫৬% ছাড়)
                   </div>
                 ) : (
                   <div className="inline-flex items-center gap-1 bg-white/10 border border-white/15 text-purple-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit mb-2">

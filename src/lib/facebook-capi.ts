@@ -226,7 +226,7 @@ export async function sendOrderPurchaseCapiEvent(order: any): Promise<FacebookCa
     let pixelId = '';
     let accessToken = '';
     let testEventCode = '';
-    let fallbackSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fashionvaly.com';
+    let fallbackSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bddropship.com';
 
     if (isResellerStorefront) {
       const targetResellerId =
@@ -250,7 +250,7 @@ export async function sendOrderPurchaseCapiEvent(order: any): Promise<FacebookCa
       if (reseller?.customDomain) {
         fallbackSiteUrl = `https://${reseller.customDomain}`;
       } else if (reseller?.subdomain) {
-        const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'fashionvaly.com';
+        const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'bddropship.com';
         fallbackSiteUrl = `https://${reseller.subdomain}.${rootDomain}`;
       }
 
@@ -336,7 +336,7 @@ export async function sendResellerOrderPurchaseCapiEvent(
       return { sent: false, skipped: true, reason: 'Reseller Facebook CAPI not configured' };
     }
 
-    let fallbackSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fashionvaly.com';
+    let fallbackSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bddropship.com';
     if (reseller?.customDomain) {
       fallbackSiteUrl = `https://${reseller.customDomain}`;
     } else if (reseller?.subdomain) {

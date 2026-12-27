@@ -2674,3 +2674,149 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.69 0.19 162);
 }
+
+/* Taqwa Theme (Primary: #101d3a, Secondary: #c29337) */
+.theme-taqwa {
+  --radius: 0.5rem;
+  --background: #faf9f6;
+  --foreground: #101d3a;
+  --card: #ffffff;
+  --card-foreground: #101d3a;
+  --popover: #ffffff;
+  --popover-foreground: #101d3a;
+  --primary: #101d3a;
+  --primary-foreground: #ffffff;
+  --secondary: #c29337;
+  --secondary-foreground: #ffffff;
+  --muted: #f2f3f7;
+  --muted-foreground: #5a647a;
+  --accent: #f6efe0;
+  --accent-foreground: #101d3a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e3e6ee;
+  --input: #e3e6ee;
+  --ring: #c29337;
+  --chart-1: #101d3a;
+  --chart-2: #c29337;
+  --chart-3: #2a4375;
+  --chart-4: #d9b25f;
+  --chart-5: #4f6ca3;
+  --sidebar: #f6f7fb;
+  --sidebar-foreground: #101d3a;
+  --sidebar-primary: #101d3a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f6efe0;
+  --sidebar-accent-foreground: #101d3a;
+  --sidebar-border: #e3e6ee;
+  --sidebar-ring: #c29337;
+}
+
+.theme-taqwa.dark,
+.dark .theme-taqwa {
+  --background: #0b1224;
+  --foreground: #f4f1ea;
+  --card: #101d3a;
+  --card-foreground: #f4f1ea;
+  --popover: #101d3a;
+  --popover-foreground: #f4f1ea;
+  --primary: #c29337;
+  --primary-foreground: #101d3a;
+  --secondary: #1b2d56;
+  --secondary-foreground: #f4f1ea;
+  --muted: #172546;
+  --muted-foreground: #9ba6be;
+  --accent: #1d2f5a;
+  --accent-foreground: #e5c376;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #20325c;
+  --input: #20325c;
+  --ring: #c29337;
+  --chart-1: #c29337;
+  --chart-2: #4f72bd;
+  --chart-3: #e0b760;
+  --chart-4: #385898;
+  --chart-5: #f0d492;
+  --sidebar: #0d162c;
+  --sidebar-foreground: #f4f1ea;
+  --sidebar-primary: #c29337;
+  --sidebar-primary-foreground: #101d3a;
+  --sidebar-accent: #172546;
+  --sidebar-accent-foreground: #e5c376;
+  --sidebar-border: #1b2c52;
+  --sidebar-ring: #c29337;
+}
+
+/* Alzamzam Theme (Primary: #0b8038) */
+.theme-alzamzam {
+  --radius: 0.5rem;
+  --background: #f9fbf9;
+  --foreground: #0f2417;
+  --card: #ffffff;
+  --card-foreground: #0f2417;
+  --popover: #ffffff;
+  --popover-foreground: #0f2417;
+  --primary: #0b8038;
+  --primary-foreground: #ffffff;
+  --secondary: #e7f5ec;
+  --secondary-foreground: #0b5c2a;
+  --muted: #f1f6f2;
+  --muted-foreground: #4c6354;
+  --accent: #e4f3e9;
+  --accent-foreground: #0b5c2a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #dce8e0;
+  --input: #dce8e0;
+  --ring: #0b8038;
+  --chart-1: #0b8038;
+  --chart-2: #16a34a;
+  --chart-3: #c29337;
+  --chart-4: #15803d;
+  --chart-5: #4ade80;
+  --sidebar: #f4f9f5;
+  --sidebar-foreground: #0f2417;
+  --sidebar-primary: #0b8038;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7f5ec;
+  --sidebar-accent-foreground: #0b5c2a;
+  --sidebar-border: #dce8e0;
+  --sidebar-ring: #0b8038;
+}
+
+.theme-alzamzam.dark,
+.dark .theme-alzamzam {
+  --background: #08140d;
+  --foreground: #eef7f1;
+  --card: #0e1e15;
+  --card-foreground: #eef7f1;
+  --popover: #0e1e15;
+  --popover-foreground: #eef7f1;
+  --primary: #0b8038;
+  --primary-foreground: #ffffff;
+  --secondary: #142d1f;
+  --secondary-foreground: #dcfce7;
+  --muted: #13291c;
+  --muted-foreground: #94b39f;
+  --accent: #163322;
+  --accent-foreground: #86efac;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #1b3a28;
+  --input: #1b3a28;
+  --ring: #0b8038;
+  --chart-1: #0b8038;
+  --chart-2: #22c55e;
+  --chart-3: #d9b25f;
+  --chart-4: #4ade80;
+  --chart-5: #86efac;
+  --sidebar: #0b1911;
+  --sidebar-foreground: #eef7f1;
+  --sidebar-primary: #0b8038;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #142d1f;
+  --sidebar-accent-foreground: #86efac;
+  --sidebar-border: #183424;
+  --sidebar-ring: #0b8038;
+}

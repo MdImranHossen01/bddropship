@@ -1,6 +1,7 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { Marquee } from '@/components/layout/Marquee';
+import { HideOnHomeRoute } from '@/components/layout/HideOnHomeRoute';
 import { getCachedSettings, getCachedCategories, getCachedBrands } from '@/lib/data-fetching';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { MobileBottomNavbar } from '@/components/layout/MobileBottomNavbar';
@@ -41,8 +42,10 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       {isExpired && <SubscriptionBlocker brandName={storeName} />}
-      <Marquee marqueeText={marqueeText} />
-      <Navbar style={ui.navbar} initialCategories={initialCategories} initialBrands={initialBrands} />
+      <HideOnHomeRoute>
+        <Marquee marqueeText={marqueeText} />
+        <Navbar style={ui.navbar} initialCategories={initialCategories} initialBrands={initialBrands} />
+      </HideOnHomeRoute>
       <main className="flex-1">{children}</main>
       <div className="pb-16 md:pb-0">
         <Footer style={ui.footer} />

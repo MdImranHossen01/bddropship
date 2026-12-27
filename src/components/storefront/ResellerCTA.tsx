@@ -115,7 +115,7 @@ export function ResellerCTA({ initialHero }: { initialHero?: IResellerProgramDat
           <button
             type="button"
             onClick={() => setDialogOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-md border border-purple-400/40 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md border border-primary/40 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Edit3 className="h-3.5 w-3.5" />
             <span>✏️ রিসেলার সেকশন এডিট করুন (হোম + রিসেলার পেজ)</span>
@@ -132,16 +132,16 @@ export function ResellerCTA({ initialHero }: { initialHero?: IResellerProgramDat
           <div className="space-y-6 order-2 lg:order-1">
             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3.5 py-1.5 rounded-full text-xs md:text-sm font-semibold tracking-wide border border-primary/20">
               <Store className="h-4 w-4" />
-              {hero.badgeText || 'Reseller Partnership'}
+              {hero.badgeText || 'রিসেলার পার্টনারশিপ প্রোগ্রাম'}
             </div>
 
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
-                {hero.titlePart1 || 'Launch Your Own'}{' '}
+                {hero.titlePart1 || 'শূন্য ঝুঁকিতে শুরু করুন আপনার নিজস্ব'}{' '}
                 <span className="text-primary underline decoration-primary/30 decoration-wavy underline-offset-4">
-                  {hero.titleHighlight || 'E-Commerce Business'}
+                  {hero.titleHighlight || 'ই-কমার্স ব্র্যান্ড'}
                 </span>{' '}
-                {hero.titlePart2 || 'with Zero Capital'}
+                {hero.titlePart2 || 'আজই'}
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
                 {hero.subheading}
@@ -165,7 +165,7 @@ export function ResellerCTA({ initialHero }: { initialHero?: IResellerProgramDat
                 className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-sm sm:text-base py-3 px-6 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
               >
                 <Sparkles className="h-4 w-4" />
-                {hero.registerBtnText || 'Register as Reseller'}
+                {hero.registerBtnText || 'রিসেলার হিসেবে রেজিস্টার করুন'}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
