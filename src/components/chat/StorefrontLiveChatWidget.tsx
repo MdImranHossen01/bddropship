@@ -320,7 +320,7 @@ export function StorefrontLiveChatWidget({
       className={
         side === 'left'
           ? 'fixed bottom-20 left-2 md:bottom-4 md:left-2 z-50'
-          : 'fixed bottom-12 right-2 md:bottom-12 md:right-2 z-50'
+          : 'fixed bottom-[136px] right-3 md:bottom-[68px] md:right-4 z-50'
       }
     >
       {open ? (

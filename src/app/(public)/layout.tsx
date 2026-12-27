@@ -57,7 +57,7 @@ export default async function PublicLayout({ children }: { children: React.React
           pusherKey={settings?.messagingConfig?.pusherKey}
           pusherCluster={settings?.messagingConfig?.pusherCluster}
           supportOnline={settings?.messagingConfig?.supportOnline}
-          side="left"
+          side="right"
         />
       )}
       <MobileBottomNavbar />
