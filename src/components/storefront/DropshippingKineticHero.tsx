@@ -518,11 +518,11 @@ export function DropshippingKineticHero({
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/30 z-[2]" />
 
-              <div className="t-meta absolute left-3.5 right-3.5 bottom-3.5 z-[3] rounded-[14px] bg-foreground/75 text-background backdrop-blur-md border border-background/15 px-4 py-3 transition-all duration-300 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100">
+              <div className="t-meta absolute left-2.5 right-2.5 bottom-2.5 sm:left-3.5 sm:right-3.5 sm:bottom-3.5 z-[3] rounded-[12px] sm:rounded-[14px] bg-foreground/75 text-background backdrop-blur-md border border-background/15 px-3 py-2 sm:px-4 sm:py-3 transition-all duration-300 translate-y-0 opacity-100 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
                 <div className="font-bold text-xs sm:text-sm truncate">{cat.name}</div>
-                <div className="text-[11px] opacity-75 mt-0.5 flex items-center justify-between">
+                <div className="text-[10px] sm:text-[11px] opacity-75 mt-0.5 flex items-center justify-between">
                   <span>সব পণ্য দেখুন</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 </div>
               </div>
             </Link>
