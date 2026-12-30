@@ -2820,3 +2820,121 @@
   --sidebar-border: #183424;
   --sidebar-ring: #0b8038;
 }
+
+/* DropbazarBD Dropshipping Theme Tokens (Primary: #ff5a00) */
+.theme-dropbazar,
+.dropbazar-shell {
+  --db-bg: #fff4e3;
+  --db-bg-grad: linear-gradient(180deg, #fff7ec 0%, #ffe9cc 60%, #fff3e0 100%);
+  --db-o: #ff5a00;
+  --db-o2: #ff8a1f;
+  --db-y: #ffc233;
+  --db-ink: #0f1b3d;
+  --db-mut: #5b6478;
+  --db-body: #2b3350;
+  --db-surface: #ffffff;
+  --db-surface-soft: rgba(255, 255, 255, 0.8);
+  --db-surface-stat: rgba(255, 255, 255, 0.67);
+  --db-border-warm: #ffe0c4;
+  --db-border-soft: #ffe4c4;
+  --db-search-bg: #f1f3f6;
+  --db-footer-grad: linear-gradient(180deg, #fff4e3 0%, #fff4e3 8%, #ffe3b2 30%, #ffb04d 100%);
+  --db-cta-grad: linear-gradient(90deg, #ff5a00, #ff8a1f);
+  --db-step-grad: linear-gradient(135deg, #ffc233, #ff5a00);
+  --db-app-grad: linear-gradient(135deg, #ff5a00, #ff8a1f);
+  --primary: #ff5a00;
+  --primary-foreground: #ffffff;
+  --ring: #ff5a00;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', var(--font-geist-sans), sans-serif;
+}
+
+.font-hindsiliguri {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+}
+
+/* DropbazarBD Scroll Fade-Up Animation (AOS-style, GPU-accelerated, hover-safe) */
+.dropbazar-shell [data-fade-up] {
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.dropbazar-shell [data-fade-up]:not(.db-in-view) {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropbazar-shell [data-fade-up]:not(.db-in-view) {
+    opacity: 1;
+    transform: none;
+  }
+  .dropbazar-shell [data-fade-up] {
+    transition: none;
+  }
+  .db-float-1,
+  .db-float-2,
+  .db-float-3,
+  .db-coin-pulse,
+  .db-dash-flow {
+    animation: none !important;
+  }
+}
+
+/* DropbazarBD Hero Live Floating & Dashed-Flow Animations */
+@keyframes dbFloatY {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes dbFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes dbCoinPulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 6px 18px rgba(255, 194, 51, 0.45);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) scale(1.07);
+    box-shadow: 0 12px 26px rgba(255, 138, 31, 0.55);
+  }
+}
+
+@keyframes dbDashFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.db-float-1 {
+  animation: dbFloatY 3.8s ease-in-out infinite;
+}
+
+.db-float-2 {
+  animation: dbFloatAlt 4.4s ease-in-out infinite;
+}
+
+.db-float-3 {
+  animation: dbFloatY 4.1s ease-in-out 0.7s infinite;
+}
+
+.db-coin-pulse {
+  animation: dbCoinPulse 3.2s ease-in-out infinite;
+}
+
+.db-dash-flow {
+  animation: dbDashFlow 1.8s linear infinite;
+}

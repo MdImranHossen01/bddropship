@@ -54,6 +54,7 @@ const googleFontMap: Record<string, { family: string; weights?: string }> = {
   spacegrotesk: { family: "Space Grotesk", weights: "300..700" },
   orbitron: { family: "Orbitron", weights: "400..900" },
   jost: { family: "Jost", weights: "300..800" },
+  hindsiliguri: { family: "Hind Siliguri", weights: "400;500;600;700" },
 };
 
 function getGoogleFontsUrl(fonts: string[]) {
@@ -277,6 +278,7 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" />
         {googleFontsUrl && <link rel="stylesheet" href={googleFontsUrl} />}
         {resellerFavicon ? (
           <>

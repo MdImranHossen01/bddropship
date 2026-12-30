@@ -482,7 +482,7 @@ export const getCachedSettings = () => {
 
       return sanitizePublicSettings(serialize(settings));
     },
-    ['global-settings'],
+    ['global-settings-v2'],
     { tags: [CACHE_TAGS.settings], revalidate: 31536000 }
   )();
 };

@@ -1,24 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Metadata } from 'next';
-import { ChevronRight } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
 import Script from 'next/script';
 
-import { DropshippingKineticHero, type HeroCardItem } from '@/components/storefront/DropshippingKineticHero';
-import { DropshippingOrderFlowSection } from '@/components/storefront/DropshippingOrderFlowSection';
-import { DropshippingCompareSection } from '@/components/storefront/DropshippingCompareSection';
-import { DropshippingPricingSection } from '@/components/storefront/DropshippingPricingSection';
-import { DropshippingStepsSection } from '@/components/storefront/DropshippingStepsSection';
-import { DropshippingTestimonialsSection } from '@/components/storefront/DropshippingTestimonialsSection';
-import { DropshippingFaqSection } from '@/components/storefront/DropshippingFaqSection';
 import {
-  StreamedTrending,
-  StreamedBlogRecent,
-  StreamedNewArrivals,
-  StreamedNewsletter,
-} from '@/components/storefront/HomePageSections';
-
+  DropbazarHomePage,
+  type DropbazarCategoryItem,
+} from '@/components/dropbazar/DropbazarHomePage';
 import {
   getCachedBanners,
   getCachedSettings,
@@ -35,12 +22,15 @@ export const revalidate = 31536000;
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, banners] = await Promise.all([
     getCachedSettings(),
-    getCachedBanners()
+    getCachedBanners(),
   ]);
 
-  const brandName = settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'Store';
-  const metaTitle = settings?.metaTitle || brandName;
-  const description = settings?.metaDescription || settings?.siteDescription || 'Your ultimate destination for quality products.';
+  const brandName = settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'BD Dropship';
+  const metaTitle = settings?.metaTitle || `${brandName} — বাংলাদেশের বিশ্বস্ত ড্রপশিপিং প্ল্যাটফর্ম`;
+  const description =
+    settings?.metaDescription ||
+    settings?.siteDescription ||
+    `কোন প্রকার পুঁজি বা ইনভেস্ট ছাড়াই ফ্রি'তে রেজিস্ট্রেশন করে ঘরে বসে বিজনেস করুন ${brandName}-এর মাধ্যমে।`;
   const ogImage = banners?.[0]?.image || settings?.logoUrl || '';
 
   const rawSiteUrl =
@@ -78,36 +68,26 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  // Only fetch above-the-fold critical data upfront.
-  // All other sections stream in independently via Suspense.
   const [settings, categories] = await Promise.all([
     getCachedSettings(),
     getCachedCategories(),
   ]);
 
-  const heroCategoryCards: HeroCardItem[] = (Array.isArray(categories) ? categories : [])
-    .filter((c: any) => !c.parentCategory && c.isActive !== false && c.image)
-    .slice(0, 8)
+  const brandName = settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'BD Dropship';
+
+  const mappedCategories: DropbazarCategoryItem[] = (Array.isArray(categories) ? categories : [])
+    .filter((c: any) => !c.parentCategory && c.isActive !== false)
     .map((c: any) => ({
       _id: String(c._id),
       name: c.name || '',
       slug: c.slug || '',
-      image: c.image,
-      href: `/shop?category=${encodeURIComponent(c.slug || c.name)}`,
+      image: c.image || '',
     }));
 
-  const ui = {
-    hero: settings?.uiTemplates?.hero || 'v1',
-    categories: settings?.uiTemplates?.categories || 'v1',
-    productCard: settings?.uiTemplates?.productCard || 'v1',
-    layout: settings?.uiTemplates?.layout || 'v1',
-  };
-
   const orgSchema = settings ? await generateOrganizationSchema(settings) : null;
-  const isLayoutV3 = ui.layout === 'v3';
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <>
       {orgSchema && (
         <Script
           id="organization-schema"
@@ -115,122 +95,10 @@ export default async function Home() {
           dangerouslySetInnerHTML={{ __html: sanitizeForScript(orgSchema) }}
         />
       )}
-
-      {/* Mother Shop Home Page — Kinetic Hero (Nav + Hero + Main Category Grid + Stats) */}
-      <DropshippingKineticHero
-        items={heroCategoryCards}
-        brandName={settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'BD DROPSHIP'}
+      <DropbazarHomePage
+        brandName={brandName}
+        categories={mappedCategories}
       />
-
-      {isLayoutV3 ? (
-        <>
-          <div className="container mx-auto max-w-[1400px] px-0 py-0 lg:px-4 lg:py-4 flex gap-6 items-start">
-            {/* Left Sticky Sidebar — uses already-fetched categories */}
-            <aside className="w-64 shrink-0 hidden lg:block sticky top-14 bg-card rounded-xl border border-border/80 shadow-sm p-4 overflow-y-auto max-h-[calc(100vh-80px)] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <div className="flex flex-col gap-1.5">
-                {categories.map((category: any) => (
-                  <Link
-                    key={category._id}
-                    href={`/shop?category=${encodeURIComponent(category.slug)}`}
-                    className="flex items-center justify-between p-2.5 rounded-lg hover:bg-accent text-sm font-medium transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      {category.image ? (
-                        <div className="relative w-6 h-6 flex-shrink-0">
-                          <Image
-                            src={category.image}
-                            alt={category.name}
-                            fill
-                            sizes="24px"
-                            className="object-contain"
-                          />
-                        </div>
-                      ) : (
-                        <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold uppercase">
-                          {category.name.slice(0, 2)}
-                        </span>
-                      )}
-                      <span className="text-foreground text-[13px] font-bold">{category.name}</span>
-                    </div>
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
-                  </Link>
-                ))}
-              </div>
-            </aside>
-
-            {/* Right Content Area — streamed sections */}
-            <div className="flex-1 min-w-0 flex flex-col gap-6">
-              {/* New Arrivals */}
-              <StreamedNewArrivals cardStyle={ui.productCard} layout={ui.layout} />
-
-              {/* Trending Products */}
-              <StreamedTrending cardStyle={ui.productCard} layout={ui.layout} />
-
-              {/* Recent Blogs */}
-              <StreamedBlogRecent />
-            </div>
-          </div>
-
-          {/* Dropshipping Order Flow Section */}
-          <DropshippingOrderFlowSection />
-
-          {/* Dropshipping Compare Section */}
-          <DropshippingCompareSection />
-
-          {/* Dropshipping Starting Steps Section */}
-          <DropshippingStepsSection />
-
-          {/* Dropshipping Pricing Section */}
-          <DropshippingPricingSection />
-
-          {/* Dropshipping Testimonials Section */}
-          <DropshippingTestimonialsSection />
-
-          {/* Dropshipping FAQ Section */}
-          <DropshippingFaqSection
-            phone={settings?.contact?.phone || settings?.phone}
-            whatsapp={settings?.contact?.whatsapp || settings?.whatsapp}
-          />
-
-          {/* Newsletter (Right above Footer) */}
-          <StreamedNewsletter layout={ui.layout} />
-        </>
-      ) : (
-        <>
-          {/* New Arrivals */}
-          <StreamedNewArrivals cardStyle={ui.productCard} layout={ui.layout} />
-
-          {/* Trending Products */}
-          <StreamedTrending cardStyle={ui.productCard} layout={ui.layout} />
-
-          {/* Recent Blogs */}
-          <StreamedBlogRecent />
-
-          {/* Dropshipping Order Flow Section */}
-          <DropshippingOrderFlowSection />
-
-          {/* Dropshipping Compare Section */}
-          <DropshippingCompareSection />
-
-          {/* Dropshipping Starting Steps Section */}
-          <DropshippingStepsSection />
-
-          {/* Dropshipping Pricing Section */}
-          <DropshippingPricingSection />
-
-          {/* Dropshipping Testimonials Section */}
-          <DropshippingTestimonialsSection />
-
-          {/* Dropshipping FAQ Section */}
-          <DropshippingFaqSection
-            phone={settings?.contact?.phone || settings?.phone}
-            whatsapp={settings?.contact?.whatsapp || settings?.whatsapp}
-          />
-
-          {/* Newsletter (Right above Footer) */}
-          <StreamedNewsletter layout={ui.layout} />
-        </>
-      )}
-    </div>
+    </>
   );
 }
