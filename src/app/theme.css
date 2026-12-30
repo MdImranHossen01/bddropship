@@ -2821,7 +2821,79 @@
   --sidebar-ring: #0b8038;
 }
 
-/* DropbazarBD Dropshipping Theme Tokens (Primary: #ff5a00) */
+/* DropbazarBD Dropshipping Theme (Primary: #ff5a00, Ink: #0f1b3d, Warm Cream: #fff4e3) */
+.theme-dropbazar {
+  --radius: 0.75rem;
+  --background: #fff9f2;
+  --foreground: #0f1b3d;
+  --card: #ffffff;
+  --card-foreground: #0f1b3d;
+  --popover: #ffffff;
+  --popover-foreground: #0f1b3d;
+  --primary: #ff5a00;
+  --primary-foreground: #ffffff;
+  --secondary: #fff3e6;
+  --secondary-foreground: #c2410c;
+  --muted: #fff4e3;
+  --muted-foreground: #5b6478;
+  --accent: #ffedd5;
+  --accent-foreground: #c2410c;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #ffe0c4;
+  --input: #f3dcc4;
+  --ring: #ff5a00;
+  --chart-1: #ff5a00;
+  --chart-2: #ff8a1f;
+  --chart-3: #ffc233;
+  --chart-4: #0f1b3d;
+  --chart-5: #16a34a;
+  --sidebar: #fff7ec;
+  --sidebar-foreground: #0f1b3d;
+  --sidebar-primary: #ff5a00;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffedd5;
+  --sidebar-accent-foreground: #c2410c;
+  --sidebar-border: #ffe0c4;
+  --sidebar-ring: #ff5a00;
+}
+
+.theme-dropbazar.dark,
+.dark .theme-dropbazar {
+  --background: #120d0a;
+  --foreground: #fff7ed;
+  --card: #1c1410;
+  --card-foreground: #fff7ed;
+  --popover: #1c1410;
+  --popover-foreground: #fff7ed;
+  --primary: #ff6a1a;
+  --primary-foreground: #ffffff;
+  --secondary: #2b1d14;
+  --secondary-foreground: #fed7aa;
+  --muted: #241912;
+  --muted-foreground: #b8a394;
+  --accent: #332116;
+  --accent-foreground: #fdba74;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #362419;
+  --input: #362419;
+  --ring: #ff6a1a;
+  --chart-1: #ff6a1a;
+  --chart-2: #ff944d;
+  --chart-3: #ffc233;
+  --chart-4: #fb923c;
+  --chart-5: #4ade80;
+  --sidebar: #17100c;
+  --sidebar-foreground: #fff7ed;
+  --sidebar-primary: #ff6a1a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2b1d14;
+  --sidebar-accent-foreground: #fdba74;
+  --sidebar-border: #302016;
+  --sidebar-ring: #ff6a1a;
+}
+
 .theme-dropbazar,
 .dropbazar-shell {
   --db-bg: #fff4e3;
@@ -2842,9 +2914,6 @@
   --db-cta-grad: linear-gradient(90deg, #ff5a00, #ff8a1f);
   --db-step-grad: linear-gradient(135deg, #ffc233, #ff5a00);
   --db-app-grad: linear-gradient(135deg, #ff5a00, #ff8a1f);
-  --primary: #ff5a00;
-  --primary-foreground: #ffffff;
-  --ring: #ff5a00;
   font-family: 'Hind Siliguri', 'Noto Sans Bengali', var(--font-geist-sans), sans-serif;
 }
 
