@@ -107,6 +107,15 @@ When provisioning or seeding any new client from `.env.<client>` (generated via 
          - **Browser TTL:** `Respect origin TTL` | **Status:** `Active`
   4. **Replace `GlobalSettings.superAdminNote` on `/admin/system-design`:**
      - Remove/overwrite any old note in `GlobalSettings.superAdminNote` in MongoDB and seed the **updated `.env` content** so the System Design admin note always matches the live configuration.
+- **Automated Vercel + Cloudflare Domain & Subdomain Setup Rule:**
+  Whenever adding a custom domain or subdomain to a Vercel project and configuring its DNS on Cloudflare (using the connected Vercel MCP and Cloudflare MCP):
+  1. **Add Domain/Subdomain to Vercel:** Call `add_project_domain` on the target Vercel project and inspect the returned DNS requirements (`A` / `CNAME`) and any `verification` records (such as `TXT` `_vercel` / `vc-domain-verify=...`).
+  2. **Add Cloudflare DNS Records (`Proxied: OFF` Initially):**
+     - If Vercel requires a `TXT` ownership verification record, add that `TXT` record in Cloudflare DNS.
+     - Add the required `A` / `CNAME` record in Cloudflare DNS with **`proxied: false` (Grey Cloud / DNS Only)** so Vercel can verify DNS and issue the SSL certificate cleanly.
+  3. **Verify Domain & SSL Propagation on Vercel:** Call `verify_project_domain` and `get_domain_config` until `verified: true`, `misconfigured: false`, and SSL is active/propagated.
+  4. **Enable Cloudflare Proxy (`Proxied: ON`):** Once Vercel verification and SSL propagation succeed, update the `A` / `CNAME` record in Cloudflare DNS to **`proxied: true` (Orange Cloud)**.
+  5. **Purge Cloudflare Cache & Confirm Live:** Run Cloudflare cache purge (`purge_everything: true`) on the zone and verify the domain/subdomain responds successfully over `HTTPS`.
 <!-- END:nextjs-agent-rules -->
 
 ---
