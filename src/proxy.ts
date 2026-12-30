@@ -1,6 +1,7 @@
 import NextAuth from "next-auth"
 import authConfig from "./auth.config"
 import { NextRequest, NextResponse } from "next/server"
+import { hasAdminRouteAccess, getFirstAllowedAdminRoute } from "./lib/admin-permissions"
 
 const { auth } = NextAuth(authConfig);
 
@@ -232,11 +233,16 @@ const authProxy = auth(async (req) => {
 
   // ── 3. Redirect logged-in users away from auth pages ──────────────────────
   if (isAuthRoute && isLoggedIn) {
+    const adminPermissions = (req.auth?.user as any)?.adminPermissions as string[] | undefined;
+
     if (role === "store_manager") {
       return NextResponse.redirect(getSafeRedirectUrl(req, "/admin/orders"));
     }
-    if (role === "admin" || role === "super_admin" || role === "manager" || role === "moderator") {
+    if (role === "admin" || role === "super_admin") {
       return NextResponse.redirect(getSafeRedirectUrl(req, "/admin/dashboard"));
+    }
+    if (role === "manager" || role === "moderator") {
+      return NextResponse.redirect(getSafeRedirectUrl(req, getFirstAllowedAdminRoute(role, adminPermissions)));
     }
     if (role === "reseller") {
       return NextResponse.redirect(getSafeRedirectUrl(req, "/reseller/dashboard"));
@@ -268,34 +274,14 @@ const authProxy = auth(async (req) => {
     }
 
     if (role === "manager" || role === "moderator") {
-      const allowedPaths = [
-        "/admin/dashboard",
-        "/admin/products",
-        "/admin/categories",
-        "/admin/brands",
-        "/admin/combos",
-        "/admin/upcoming-expiry",
-        "/admin/low-stock",
-        "/admin/orders",
-        "/admin/courier-hub",
-        "/admin/offers",
-        "/admin/coupons",
-        "/admin/chalans",
-        "/admin/bills",
-        "/admin/abandoned-carts",
-        "/admin/cms",
-        "/admin/landing-pages",
-        "/admin/catalog",
-        "/admin/blogs",
-        "/admin/subscribers",
-        "/admin/fraud-checker",
-        "/admin/marketing"
-      ];
-      const isPathAllowed = allowedPaths.some(path =>
-        nextUrl.pathname === path || nextUrl.pathname.startsWith(path + "/")
-      );
+      const adminPermissions = (req.auth?.user as any)?.adminPermissions as string[] | undefined;
+      const isPathAllowed = hasAdminRouteAccess(role, adminPermissions, nextUrl.pathname, nextUrl.searchParams);
       if (!isPathAllowed) {
-        return NextResponse.redirect(getSafeRedirectUrl(req, "/admin/dashboard"));
+        const fallback = getFirstAllowedAdminRoute(role, adminPermissions);
+        const fallbackPath = fallback.split("?")[0];
+        if (nextUrl.pathname !== fallbackPath) {
+          return NextResponse.redirect(getSafeRedirectUrl(req, fallback));
+        }
       }
     }
 
@@ -308,11 +294,19 @@ const authProxy = auth(async (req) => {
   // ── 5. /dashboard redirect ─────────────────────────────────────────────────
   // Note: /dashboard/wishlist is customer-facing and must never redirect away!
   if (nextUrl.pathname === "/dashboard") {
+    const adminPermissions = (req.auth?.user as any)?.adminPermissions as string[] | undefined;
+
     if (role === "store_manager") {
       return NextResponse.redirect(getSafeRedirectUrl(req, "/admin/orders"));
     }
-    if (role === "admin" || role === "super_admin" || role === "manager" || role === "moderator") {
+    if (role === "admin" || role === "super_admin") {
       return NextResponse.redirect(getSafeRedirectUrl(req, "/admin/dashboard"));
+    }
+    if (role === "manager" || role === "moderator") {
+      const target = getFirstAllowedAdminRoute(role, adminPermissions);
+      if (target !== "/dashboard") {
+        return NextResponse.redirect(getSafeRedirectUrl(req, target));
+      }
     }
     if (role === "reseller") {
       return NextResponse.redirect(getSafeRedirectUrl(req, "/reseller/dashboard"));
