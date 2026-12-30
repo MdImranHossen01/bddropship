@@ -382,7 +382,7 @@ export function DropbazarHomePage({
   };
 
   const categoryCountLabel = categories.length > 0 ? `${categories.length}+` : '83+';
-  const productCountLabel = totalProducts > 100 ? `${totalProducts.toLocaleString()}+` : '3,836+';
+  const productCountLabel = totalProducts > 100 ? `${totalProducts.toLocaleString('en-US')}+` : '3,836+';
 
   return (
     <div
