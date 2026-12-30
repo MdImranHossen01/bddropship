@@ -269,24 +269,28 @@ const REVIEWS = [
   {
     name: 'তানভীর আহমেদ',
     initials: 'TA',
+    avatar: '/reviewers/reviewer-1.webp',
     role: 'রিসেলার, ঢাকা',
     text: 'পুঁজি ছাড়াই অনলাইন ব্যবসা শুরু করেছি। অর্ডার সাবমিট করার পর প্যাকিং ও ডেলিভারির কোনো টেনশন নেই — সময়মতো বিকাশে প্রফিট পেয়ে যাই।',
   },
   {
     name: 'নুসরাত জাহান',
     initials: 'NJ',
+    avatar: '/reviewers/reviewer-2.webp',
     role: 'উদ্যোক্তা, চট্টগ্রাম',
     text: 'বাসায় বসেই নিজের ফেসবুক পেজ আর ওয়েবসাইট চালাচ্ছি। প্রোডাক্টের মান খুবই ভালো, তাই কাস্টমার রিপিট অর্ডার করে।',
   },
   {
     name: 'রাফিউজ্জামান রনি',
     initials: 'RR',
+    avatar: '/reviewers/reviewer-3.webp',
     role: 'ড্রপশিপার, রাজশাহী',
     text: 'আগে সাপ্লায়ার আর কুরিয়ার ম্যানেজ করতে অনেক সময় নষ্ট হতো। এখন এক ড্যাশবোর্ড থেকেই সব অর্ডার ট্র্যাক ও প্রফিট হিসাব করতে পারি।',
   },
   {
     name: 'সাদিয়া আফরিন',
     initials: 'SA',
+    avatar: '/reviewers/reviewer-4.webp',
     role: 'অনলাইন সেলার, সিলেট',
     text: 'সাপোর্ট টিম খুবই হেল্পফুল। সকাল ৯টা থেকে রাত ১০টা পর্যন্ত যেকোনো সমস্যায় দ্রুত রেসপন্স পাই। নতুনদের জন্য সেরা প্ল্যাটফর্ম!',
   },
@@ -995,9 +999,15 @@ export function DropbazarHomePage({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[2.5px] border-[var(--db-o)] bg-[#fff3e6] text-[16px] font-bold text-[var(--db-o)]">
-                      {rev.initials}
-                    </span>
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-[2.5px] border-[var(--db-o)] bg-[#fff3e6] shadow-xs">
+                      <Image
+                        src={rev.avatar}
+                        alt={rev.name}
+                        fill
+                        sizes="56px"
+                        className="object-cover object-top"
+                      />
+                    </div>
                     <div>
                       <h3 className="text-[17px] font-bold text-[var(--db-ink)] leading-snug">
                         {rev.name}
