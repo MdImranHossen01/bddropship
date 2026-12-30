@@ -16,22 +16,25 @@ export function DropbazarFooter({ brandName: propBrand }: DropbazarFooterProps) 
 
   useEffect(() => {
     const el = cardRef.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      el.classList.add('db-in-view');
-      return;
-    }
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= (window.innerHeight || 800) * 0.95) return;
+
+    el.classList.add('db-pending');
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          el.classList.add('db-in-view');
+          el.classList.remove('db-pending');
           observer.disconnect();
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      el.classList.remove('db-pending');
+    };
   }, []);
   const brandName = propBrand || settings?.brandName || process.env.NEXT_PUBLIC_STORE_NAME || 'BD Dropship';
   const phone = settings?.contact?.phone || process.env.NEXT_PUBLIC_SUPPORT_PHONE || '01919011101';

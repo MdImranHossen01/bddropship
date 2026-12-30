@@ -2852,7 +2852,7 @@
   font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
 }
 
-/* DropbazarBD Scroll Fade-Up Animation (AOS-style, GPU-accelerated, hover-safe) */
+/* DropbazarBD Scroll Fade-Up Animation (SSR-safe: visible by default, never blank) */
 .dropbazar-shell [data-fade-up] {
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
@@ -2860,14 +2860,14 @@
     box-shadow 0.25s ease;
 }
 
-.dropbazar-shell [data-fade-up]:not(.db-in-view) {
+.dropbazar-shell [data-fade-up].db-pending {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 26px, 0);
   will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dropbazar-shell [data-fade-up]:not(.db-in-view) {
+  .dropbazar-shell [data-fade-up].db-pending {
     opacity: 1;
     transform: none;
   }

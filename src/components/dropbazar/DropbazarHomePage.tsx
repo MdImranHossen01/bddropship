@@ -305,31 +305,41 @@ export function DropbazarHomePage({
   const reviewsRef = useRef<HTMLDivElement>(null);
   const [activeReviewDot, setActiveReviewDot] = useState(0);
 
-  // Scroll-triggered fade-up reveal (AOS-style) for all sections & cards
+  // Scroll-triggered fade-up reveal (SSR-safe: above-the-fold stays visible immediately,
+  // only below-the-fold elements animate in on scroll so the page can NEVER render blank)
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
 
     const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-fade-up]'));
     if (nodes.length === 0) return;
+
+    const viewportH = window.innerHeight || 800;
+    const toObserve: HTMLElement[] = [];
+
+    nodes.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      // Only hide elements that are currently below the viewport fold
+      if (rect.top > viewportH * 0.95) {
+        el.classList.add('db-pending');
+        toObserve.push(el);
+      }
+    });
+
+    if (toObserve.length === 0) return;
 
     const revealNode = (el: HTMLElement) => {
       const delay = Number(el.dataset.delay || 0);
       if (delay > 0) {
         el.style.transitionDelay = `${delay}ms`;
       }
-      el.classList.add('db-in-view');
+      el.classList.remove('db-pending');
       if (delay > 0) {
         window.setTimeout(() => {
           el.style.transitionDelay = '';
         }, delay + 700);
       }
     };
-
-    if (typeof IntersectionObserver === 'undefined') {
-      nodes.forEach(revealNode);
-      return;
-    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -341,12 +351,16 @@ export function DropbazarHomePage({
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
     );
 
-    nodes.forEach((el) => observer.observe(el));
+    toObserve.forEach((el) => observer.observe(el));
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // Cleanup: never leave any element stuck hidden on unmount/remount
+      toObserve.forEach((el) => el.classList.remove('db-pending'));
+    };
   }, [categories.length]);
 
   const handleReviewsScroll = () => {
