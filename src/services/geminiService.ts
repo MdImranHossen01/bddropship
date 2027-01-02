@@ -164,9 +164,9 @@ export const getChatResponse = async (
     // Second line of defense: OpenRouter Fallback
     if (effectiveOpenRouterKey) {
         const candidateModels = [
-            "openrouter/free",
-            "nvidia/nemotron-3.5-lightning:free",
-            "google/gemini-2.0-flash-001",
+            "google/gemini-2.5-flash-lite",
+            "google/gemini-3.1-flash-lite",
+            "google/gemini-3.5-flash-lite",
             "google/gemini-2.5-flash"
         ];
 
